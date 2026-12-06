@@ -23,12 +23,36 @@
     },
     "schemas": {
       "AccountTypeEnum": {
-        "enum": ["SAVER", "TRANSACTIONAL", "HOME_LOAN"],
+        "enum": [
+          "SAVER",
+          "TRANSACTIONAL",
+          "HOME_LOAN"
+        ],
         "description": "Specifies the type of bank account. Currently returned values are\n`SAVER`, `TRANSACTIONAL` and `HOME_LOAN`.\n"
       },
       "OwnershipTypeEnum": {
-        "enum": ["INDIVIDUAL", "JOINT"],
+        "enum": [
+          "INDIVIDUAL",
+          "JOINT"
+        ],
         "description": "Specifies the structure under which a bank account is owned. Currently\nreturned values are `INDIVIDUAL` and `JOINT`.\n"
+      },
+      "AccountStatusEnum": {
+        "enum": [
+          "ALL",
+          "CURRENT"
+        ],
+        "description": "Specifies whether account transactions should include all account history\nor only the current saver account lifecycle.\n"
+      },
+      "SaverTypeEnum": {
+        "enum": [
+          "SAVER",
+          "MAYBUY",
+          "SAVE_UP_1000",
+          "ESSENTIALS",
+          "HOME_DEPOSIT"
+        ],
+        "description": "Specifies the subtype of a Saver. Currently returned values are `SAVER`,\n`MAYBUY`, `SAVE_UP_1000`, `ESSENTIALS`, and `HOME_DEPOSIT`.\n"
       },
       "MoneyObject": {
         "type": "object",
@@ -44,10 +68,15 @@
           },
           "valueInBaseUnits": {
             "type": "integer",
-            "description": "The amount of money in the smallest denomination for the currency, as a\n64-bit integer.  For example, for an Australian dollar value of $10.56,\nthis field will be `1056`.\n"
+            "format": "int64",
+            "description": "The amount of money in the smallest denomination for the currency.  For example, for an Australian dollar value of $10.56,\nthis field will be `1056`.\n"
           }
         },
-        "required": ["currencyCode", "value", "valueInBaseUnits"]
+        "required": [
+          "currencyCode",
+          "value",
+          "valueInBaseUnits"
+        ]
       },
       "AccountResource": {
         "type": "object",
@@ -73,6 +102,15 @@
                 "allOf": [
                   {
                     "$ref": "#/components/schemas/AccountTypeEnum"
+                  }
+                ]
+              },
+              "accountSubtype": {
+                "nullable": true,
+                "description": "The product type of this account when it is a Saver, or `null` for other account types.\n",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SaverTypeEnum"
                   }
                 ]
               },
@@ -109,6 +147,43 @@
           "relationships": {
             "type": "object",
             "properties": {
+              "saver": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "The type of this resource: `savers`"
+                      },
+                      "id": {
+                        "type": "string",
+                        "description": "The unique identifier of the resource within its type.\n"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "id"
+                    ]
+                  },
+                  "links": {
+                    "type": "object",
+                    "properties": {
+                      "related": {
+                        "type": "string",
+                        "description": "The link to retrieve the related resource(s) in this relationship.\n"
+                      }
+                    },
+                    "required": [
+                      "related"
+                    ]
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              },
               "transactions": {
                 "type": "object",
                 "properties": {
@@ -120,12 +195,16 @@
                         "description": "The link to retrieve the related resource(s) in this relationship.\n"
                       }
                     },
-                    "required": ["related"]
+                    "required": [
+                      "related"
+                    ]
                   }
                 }
               }
             },
-            "required": ["transactions"]
+            "required": [
+              "transactions"
+            ]
           },
           "links": {
             "type": "object",
@@ -135,10 +214,17 @@
                 "description": "The canonical link to this resource within the API.\n"
               }
             },
-            "required": ["self"]
+            "required": [
+              "self"
+            ]
           }
         },
-        "required": ["type", "id", "attributes", "relationships"]
+        "required": [
+          "type",
+          "id",
+          "attributes",
+          "relationships"
+        ]
       },
       "ListAccountsResponse": {
         "type": "object",
@@ -165,10 +251,16 @@
                 "description": "The link to the next page in the results. If this value is `null`\nthere is no next page.\n"
               }
             },
-            "required": ["prev", "next"]
+            "required": [
+              "prev",
+              "next"
+            ]
           }
         },
-        "required": ["data", "links"]
+        "required": [
+          "data",
+          "links"
+        ]
       },
       "GetAccountResponse": {
         "type": "object",
@@ -183,7 +275,9 @@
             ]
           }
         },
-        "required": ["data"]
+        "required": [
+          "data"
+        ]
       },
       "AttachmentResource": {
         "type": "object",
@@ -252,7 +346,10 @@
                         "description": "The unique identifier of the resource within its type.\n"
                       }
                     },
-                    "required": ["type", "id"]
+                    "required": [
+                      "type",
+                      "id"
+                    ]
                   },
                   "links": {
                     "type": "object",
@@ -262,13 +359,19 @@
                         "description": "The link to retrieve the related resource(s) in this relationship.\n"
                       }
                     },
-                    "required": ["related"]
+                    "required": [
+                      "related"
+                    ]
                   }
                 },
-                "required": ["data"]
+                "required": [
+                  "data"
+                ]
               }
             },
-            "required": ["transaction"]
+            "required": [
+              "transaction"
+            ]
           },
           "links": {
             "type": "object",
@@ -278,10 +381,17 @@
                 "description": "The canonical link to this resource within the API.\n"
               }
             },
-            "required": ["self"]
+            "required": [
+              "self"
+            ]
           }
         },
-        "required": ["type", "id", "attributes", "relationships"]
+        "required": [
+          "type",
+          "id",
+          "attributes",
+          "relationships"
+        ]
       },
       "ListAttachmentsResponse": {
         "type": "object",
@@ -308,10 +418,16 @@
                 "description": "The link to the next page in the results. If this value is `null`\nthere is no next page.\n"
               }
             },
-            "required": ["prev", "next"]
+            "required": [
+              "prev",
+              "next"
+            ]
           }
         },
-        "required": ["data", "links"]
+        "required": [
+          "data",
+          "links"
+        ]
       },
       "GetAttachmentResponse": {
         "type": "object",
@@ -326,7 +442,9 @@
             ]
           }
         },
-        "required": ["data"]
+        "required": [
+          "data"
+        ]
       },
       "CategoryResource": {
         "type": "object",
@@ -348,7 +466,9 @@
                 "description": "The name of this category as seen in the Up application.\n"
               }
             },
-            "required": ["name"]
+            "required": [
+              "name"
+            ]
           },
           "relationships": {
             "type": "object",
@@ -368,7 +488,10 @@
                         "description": "The unique identifier of the resource within its type.\n"
                       }
                     },
-                    "required": ["type", "id"],
+                    "required": [
+                      "type",
+                      "id"
+                    ],
                     "nullable": true
                   },
                   "links": {
@@ -379,10 +502,14 @@
                         "description": "The link to retrieve the related resource(s) in this relationship.\n"
                       }
                     },
-                    "required": ["related"]
+                    "required": [
+                      "related"
+                    ]
                   }
                 },
-                "required": ["data"]
+                "required": [
+                  "data"
+                ]
               },
               "children": {
                 "type": "object",
@@ -401,7 +528,10 @@
                           "description": "The unique identifier of the resource within its type.\n"
                         }
                       },
-                      "required": ["type", "id"]
+                      "required": [
+                        "type",
+                        "id"
+                      ]
                     }
                   },
                   "links": {
@@ -412,13 +542,20 @@
                         "description": "The link to retrieve the related resource(s) in this relationship.\n"
                       }
                     },
-                    "required": ["related"]
+                    "required": [
+                      "related"
+                    ]
                   }
                 },
-                "required": ["data"]
+                "required": [
+                  "data"
+                ]
               }
             },
-            "required": ["parent", "children"]
+            "required": [
+              "parent",
+              "children"
+            ]
           },
           "links": {
             "type": "object",
@@ -428,10 +565,17 @@
                 "description": "The canonical link to this resource within the API.\n"
               }
             },
-            "required": ["self"]
+            "required": [
+              "self"
+            ]
           }
         },
-        "required": ["type", "id", "attributes", "relationships"]
+        "required": [
+          "type",
+          "id",
+          "attributes",
+          "relationships"
+        ]
       },
       "ListCategoriesResponse": {
         "type": "object",
@@ -445,7 +589,9 @@
             "description": "The list of categories returned in this response.\n"
           }
         },
-        "required": ["data"]
+        "required": [
+          "data"
+        ]
       },
       "GetCategoryResponse": {
         "type": "object",
@@ -460,7 +606,9 @@
             ]
           }
         },
-        "required": ["data"]
+        "required": [
+          "data"
+        ]
       },
       "CategoryInputResourceIdentifier": {
         "type": "object",
@@ -475,7 +623,10 @@
             "description": "The unique identifier of the category, as returned by the `/categories`\nendpoint.\n"
           }
         },
-        "required": ["type", "id"]
+        "required": [
+          "type",
+          "id"
+        ]
       },
       "UpdateTransactionCategoryRequest": {
         "type": "object",
@@ -491,7 +642,9 @@
             ]
           }
         },
-        "required": ["data"]
+        "required": [
+          "data"
+        ]
       },
       "PingResponse": {
         "type": "object",
@@ -509,10 +662,15 @@
                 "description": "A cute emoji that represents the response status.\n"
               }
             },
-            "required": ["id", "statusEmoji"]
+            "required": [
+              "id",
+              "statusEmoji"
+            ]
           }
         },
-        "required": ["meta"]
+        "required": [
+          "meta"
+        ]
       },
       "ErrorObject": {
         "type": "object",
@@ -545,7 +703,11 @@
             "description": "If applicable, location in the request that this error relates to. This\nmay be a parameter in the query string, or a an attribute in the\nrequest body.\n"
           }
         },
-        "required": ["status", "title", "detail"]
+        "required": [
+          "status",
+          "title",
+          "detail"
+        ]
       },
       "ErrorResponse": {
         "type": "object",
@@ -559,7 +721,1023 @@
             "description": "The list of errors returned in this response.\n"
           }
         },
-        "required": ["errors"]
+        "required": [
+          "errors"
+        ]
+      },
+      "SaverInfoObject": {
+        "type": "object",
+        "description": "Provides the shared information for a Saver.\n",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the Saver.\n"
+          },
+          "goalAmount": {
+            "nullable": true,
+            "description": "The target amount for the Saver, or `null` when no goal amount is set.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "goalDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "The date by which the Saver goal should be reached, or `null` when no\ngoal date is set.\n"
+          },
+          "amountToReachGoal": {
+            "nullable": true,
+            "description": "The amount remaining to reach the Saver goal, or `null` when no goal\namount is set.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "iconType": {
+            "type": "string",
+            "description": "The stored icon token for the Saver.\n"
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "Whether the Saver is locked.\n"
+          },
+          "roundUpsEnabled": {
+            "type": "boolean",
+            "description": "Whether Round Ups are enabled for the Saver.\n"
+          },
+          "autoTransferEnabled": {
+            "type": "boolean",
+            "description": "Whether an auto-transfer is enabled for the Saver.\n"
+          },
+          "autoTransferPaused": {
+            "type": "boolean",
+            "description": "Whether the Saver's auto-transfer is paused.\n"
+          }
+        },
+        "required": [
+          "name",
+          "goalAmount",
+          "goalDate",
+          "amountToReachGoal",
+          "iconType",
+          "locked",
+          "roundUpsEnabled",
+          "autoTransferEnabled",
+          "autoTransferPaused"
+        ]
+      },
+      "InstallmentFrequencyEnum": {
+        "enum": [
+          "DAILY",
+          "WEEKLY",
+          "FORTNIGHTLY",
+          "MONTHLY"
+        ],
+        "description": "Specifies the frequency of scheduled MayBuy installments. Currently\nreturned values are `DAILY`, `WEEKLY`, `FORTNIGHTLY`, and `MONTHLY`.\n"
+      },
+      "MaybuyStatusEnum": {
+        "enum": [
+          "ACTIVE",
+          "PAUSED",
+          "SAVED",
+          "BOUGHT",
+          "NOT_BOUGHT",
+          "DELETED"
+        ],
+        "description": "Specifies the current status of a MayBuy Saver. Currently returned values\nare `ACTIVE`, `PAUSED`, `SAVED`, `BOUGHT`, `NOT_BOUGHT`, and `DELETED`.\n"
+      },
+      "MaybuyInfoObject": {
+        "type": "object",
+        "description": "Provides information about a Maybuy Saver.\n",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "The customer-entered URL for the Maybuy product.\n"
+          },
+          "price": {
+            "description": "The price of the Maybuy product.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "installments": {
+            "type": "integer",
+            "description": "The configured number of installments.\n"
+          },
+          "installmentFrequency": {
+            "description": "The frequency of Maybuy installments.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/InstallmentFrequencyEnum"
+              }
+            ]
+          },
+          "installmentAmount": {
+            "description": "The amount of each Maybuy installment.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "status": {
+            "description": "The current status of the Maybuy Saver.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MaybuyStatusEnum"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date-time at which the Maybuy product was created.\n"
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The date-time at which the Maybuy Saver reached its goal.\n"
+          },
+          "boughtAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The date-time at which the Maybuy product was bought.\n"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The date-time at which the Maybuy Saver was completed.\n"
+          },
+          "completedInstallments": {
+            "type": "integer",
+            "description": "The number of completed Maybuy installments.\n"
+          },
+          "remainingInstallments": {
+            "type": "integer",
+            "description": "The number of installments remaining to reach the product price.\n"
+          },
+          "remainingAmount": {
+            "description": "The amount remaining to reach the product price.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "nextScheduledAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date-time at which the next installment is scheduled.\n"
+          }
+        },
+        "required": [
+          "url",
+          "price",
+          "installments",
+          "installmentFrequency",
+          "installmentAmount",
+          "status",
+          "createdAt",
+          "savedAt",
+          "boughtAt",
+          "completedAt",
+          "completedInstallments",
+          "remainingInstallments",
+          "remainingAmount",
+          "nextScheduledAt"
+        ]
+      },
+      "SaveUpInfoObject": {
+        "type": "object",
+        "description": "Provides information about a Save Up 1000 Saver.\n",
+        "properties": {
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date-time at which the challenge started.\n"
+          },
+          "level": {
+            "type": "integer",
+            "description": "The current challenge level.\n"
+          },
+          "streak": {
+            "type": "integer",
+            "description": "The current challenge streak.\n"
+          },
+          "saveToStart": {
+            "type": "boolean",
+            "description": "Whether the initial challenge save is required.\n"
+          },
+          "complete": {
+            "type": "boolean",
+            "description": "Whether the challenge is complete.\n"
+          },
+          "pausedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The date-time at which the challenge was paused.\n"
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The date-time at which the challenge was completed.\n"
+          },
+          "leftAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The date-time at which the customer left the challenge.\n"
+          },
+          "firstSaveMadeAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The date-time at which the first challenge save was made.\n"
+          },
+          "totalSaved": {
+            "description": "The total amount saved through completed challenge amounts.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "percentageComplete": {
+            "type": "number",
+            "format": "float",
+            "description": "The proportion of challenge amounts that have been completed.\n"
+          },
+          "estimatedCompletionAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "The estimated date-time at which the challenge will be complete.\n"
+          }
+        },
+        "required": [
+          "startedAt",
+          "level",
+          "streak",
+          "saveToStart",
+          "complete",
+          "pausedAt",
+          "completedAt",
+          "leftAt",
+          "firstSaveMadeAt",
+          "totalSaved",
+          "percentageComplete",
+          "estimatedCompletionAt"
+        ]
+      },
+      "EssentialsSaverStateEnum": {
+        "enum": [
+          "ACTIVATING",
+          "ACTIVE",
+          "PENDING_CLOSURE"
+        ],
+        "description": "Specifies the lifecycle state of an Essentials Saver. Currently returned\nvalues are `ACTIVATING`, `ACTIVE`, and `PENDING_CLOSURE`.\n"
+      },
+      "AutomatedSavingsMethodEnum": {
+        "enum": [
+          "NONE",
+          "MANUAL_AUTO_TRANSFER",
+          "DYNAMIC_AUTO_TRANSFER"
+        ],
+        "description": "Specifies how automated savings are configured for a Saver. Currently\nreturned values are `NONE`, `MANUAL_AUTO_TRANSFER`, and\n`DYNAMIC_AUTO_TRANSFER`.\n"
+      },
+      "EssentialsInfoObject": {
+        "type": "object",
+        "description": "Provides information about an Essentials Saver.\n",
+        "properties": {
+          "state": {
+            "description": "The lifecycle state of the Essentials Saver.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EssentialsSaverStateEnum"
+              }
+            ]
+          },
+          "stateUpdatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date-time at which the Essentials Saver state was last updated.\n"
+          },
+          "minimumSavingsAmount": {
+            "nullable": true,
+            "description": "The cached amount needed for current and future bills, or `null` when unavailable.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "nextMinimumSavingsAmount": {
+            "nullable": true,
+            "description": "The cached amount needed for the next cycle, or `null` when unavailable.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "dynamicAutoTransfersEnabled": {
+            "type": "boolean",
+            "description": "Whether dynamic auto-transfers are enabled for this Saver.\n"
+          },
+          "manualAutoTransfersEnabled": {
+            "type": "boolean",
+            "description": "Whether manual auto-transfers are enabled for this Saver.\n"
+          },
+          "automatedSavingsMethod": {
+            "description": "The automation method configured for this Saver.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomatedSavingsMethodEnum"
+              }
+            ]
+          }
+        },
+        "required": [
+          "state",
+          "stateUpdatedAt",
+          "minimumSavingsAmount",
+          "nextMinimumSavingsAmount",
+          "dynamicAutoTransfersEnabled",
+          "manualAutoTransfersEnabled",
+          "automatedSavingsMethod"
+        ]
+      },
+      "HomeDepositInfoObject": {
+        "type": "object",
+        "description": "Provides property and savings information about a Home Deposit Saver.\n",
+        "properties": {
+          "propertyPrice": {
+            "nullable": true,
+            "description": "The property price, or `null` when it has not been set.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "depositPercentage": {
+            "type": "integer",
+            "description": "The percentage of the property price used to calculate the deposit.\n"
+          },
+          "depositAmount": {
+            "nullable": true,
+            "description": "The calculated deposit amount, or `null` when no property price is set.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "includeStampDutyInCosts": {
+            "type": "boolean",
+            "description": "Whether stamp duty is included in the upfront property costs.\n"
+          },
+          "externalSavings": {
+            "description": "The combined balance of external savings linked to the Home Deposit Saver.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "totalSavings": {
+            "description": "The Home Deposit Saver balance plus linked external savings.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "remainingGoalAmount": {
+            "nullable": true,
+            "description": "The amount remaining toward the calculated goal, or `null` when no goal can be calculated.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          }
+        },
+        "required": [
+          "propertyPrice",
+          "depositPercentage",
+          "depositAmount",
+          "includeStampDutyInCosts",
+          "externalSavings",
+          "totalSavings",
+          "remainingGoalAmount"
+        ]
+      },
+      "SaverResource": {
+        "type": "object",
+        "description": "Provides information about an Up Saver.\n",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "The type of this resource: `savers`"
+          },
+          "id": {
+            "type": "string",
+            "description": "The unique identifier for this Saver lifecycle.\n"
+          },
+          "attributes": {
+            "type": "object",
+            "properties": {
+              "saverType": {
+                "description": "The product type of this Saver.\n",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SaverTypeEnum"
+                  }
+                ]
+              },
+              "ownershipType": {
+                "description": "The ownership structure for this Saver.\n",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/OwnershipTypeEnum"
+                  }
+                ]
+              },
+              "balance": {
+                "description": "The available balance of the Saver.\n",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/MoneyObject"
+                  }
+                ]
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "The date-time at which this Saver lifecycle was created.\n"
+              },
+              "saverInfo": {
+                "description": "The shared information for this Saver.\n",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SaverInfoObject"
+                  }
+                ]
+              },
+              "maybuyInfo": {
+                "nullable": true,
+                "description": "Maybuy-specific information for this Saver.\n",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/MaybuyInfoObject"
+                  }
+                ]
+              },
+              "saveUpInfo": {
+                "nullable": true,
+                "description": "Save Up 1000-specific information for this Saver.\n",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/SaveUpInfoObject"
+                  }
+                ]
+              },
+              "essentialsInfo": {
+                "nullable": true,
+                "description": "Essentials-specific information for this Saver.\n",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/EssentialsInfoObject"
+                  }
+                ]
+              },
+              "homeDepositInfo": {
+                "nullable": true,
+                "description": "Home Deposit-specific information for this Saver.\n",
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/HomeDepositInfoObject"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "saverType",
+              "ownershipType",
+              "balance",
+              "createdAt",
+              "saverInfo",
+              "maybuyInfo",
+              "saveUpInfo",
+              "essentialsInfo",
+              "homeDepositInfo"
+            ]
+          },
+          "relationships": {
+            "type": "object",
+            "properties": {
+              "account": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "description": "The type of this resource: `accounts`"
+                      },
+                      "id": {
+                        "type": "string",
+                        "description": "The unique identifier of the resource within its type.\n"
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "id"
+                    ],
+                    "nullable": true
+                  },
+                  "links": {
+                    "type": "object",
+                    "properties": {
+                      "related": {
+                        "type": "string",
+                        "description": "The link to retrieve the related resource(s) in this relationship.\n"
+                      }
+                    },
+                    "required": [
+                      "related"
+                    ]
+                  }
+                },
+                "required": [
+                  "data"
+                ]
+              }
+            },
+            "required": [
+              "account"
+            ]
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "type": "string",
+                "description": "The canonical link to this resource within the API.\n"
+              }
+            },
+            "required": [
+              "self"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "attributes",
+          "relationships"
+        ]
+      },
+      "ListSaversResponse": {
+        "type": "object",
+        "description": "Successful response to get all Savers. This returns a paginated list of\nSavers, which can be scrolled by following the `prev` and `next` links\nif present.\n",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaverResource"
+            },
+            "description": "The list of Savers returned in this response.\n"
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "prev": {
+                "type": "string",
+                "nullable": true,
+                "description": "The link to the previous page in the results. If this value is `null`\nthere is no previous page.\n"
+              },
+              "next": {
+                "type": "string",
+                "nullable": true,
+                "description": "The link to the next page in the results. If this value is `null`\nthere is no next page.\n"
+              }
+            },
+            "required": [
+              "prev",
+              "next"
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "links"
+        ]
+      },
+      "GetSaverResponse": {
+        "type": "object",
+        "description": "Successful response to get a single Saver.\n",
+        "properties": {
+          "data": {
+            "description": "The Saver returned in this response.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaverResource"
+              }
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SpendingBreakdownGroupByEnum": {
+        "enum": [
+          "PARENT_CATEGORY",
+          "CATEGORY",
+          "MERCHANT"
+        ],
+        "description": "Specifies the grouping used to rank spending within the selected date range.\n"
+      },
+      "SpendingTimeseriesRangePresetEnum": {
+        "enum": [
+          "LAST_7_DAYS",
+          "LAST_30_DAYS",
+          "LAST_3_MONTHS",
+          "LAST_6_MONTHS",
+          "LAST_12_MONTHS",
+          "YEAR_TO_DATE",
+          "CUSTOM"
+        ],
+        "description": "Specifies the relative or custom date range used to select transactions.\n"
+      },
+      "AccountSpendingBreakdownRangeObject": {
+        "type": "object",
+        "description": "The resolved date range used to aggregate spending.\n",
+        "properties": {
+          "preset": {
+            "description": "The range preset used to select transactions.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpendingTimeseriesRangePresetEnum"
+              }
+            ]
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The inclusive start of the resolved range.\n"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The inclusive end of the resolved range.\n"
+          }
+        },
+        "required": [
+          "preset",
+          "since",
+          "until"
+        ]
+      },
+      "AccountSpendingBreakdownItemObject": {
+        "type": "object",
+        "description": "A single ranked spending group.\n",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The identifier for the ranked group.\n"
+          },
+          "label": {
+            "type": "string",
+            "description": "The human-friendly label for the ranked group.\n"
+          },
+          "amount": {
+            "description": "The total spending amount for the ranked group.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "transactionCount": {
+            "type": "integer",
+            "description": "The number of spending transactions included in the ranked group.\n"
+          },
+          "percentage": {
+            "type": "number",
+            "format": "float",
+            "description": "The percentage of the full filtered spending amount represented by this ranked group.\n"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "amount",
+          "transactionCount",
+          "percentage"
+        ]
+      },
+      "AccountSpendingBreakdownTotalsObject": {
+        "type": "object",
+        "description": "Summary totals across the full filtered spending set.\n",
+        "properties": {
+          "amount": {
+            "description": "The total spending amount across all matching transactions.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "transactionCount": {
+            "type": "integer",
+            "description": "The total number of matching spending transactions.\n"
+          },
+          "itemCount": {
+            "type": "integer",
+            "description": "The number of ranked groups returned in `items`.\n"
+          }
+        },
+        "required": [
+          "amount",
+          "transactionCount",
+          "itemCount"
+        ]
+      },
+      "GetAccountSpendingBreakdownResponse": {
+        "type": "object",
+        "description": "Successful response containing account spending aggregated into ranked breakdown groups.\n",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "The ISO 4217 currency code used for the aggregated amounts.\n"
+          },
+          "accountId": {
+            "type": "string",
+            "description": "The unique identifier for the account that was aggregated.\n"
+          },
+          "groupBy": {
+            "description": "The grouping used to rank the returned items.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpendingBreakdownGroupByEnum"
+              }
+            ]
+          },
+          "range": {
+            "description": "The resolved range used to select transactions.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AccountSpendingBreakdownRangeObject"
+              }
+            ]
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "description": "The category slug used to filter spending, if provided.\n"
+          },
+          "merchant": {
+            "type": "string",
+            "nullable": true,
+            "description": "The merchant UUID used to filter spending, if provided.\n"
+          },
+          "merchantName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The merchant name used to filter spending, if provided.\n"
+          },
+          "nameMatchType": {
+            "type": "string",
+            "nullable": true,
+            "description": "The merchant name matching strategy used to filter spending, if provided.\n"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountSpendingBreakdownItemObject"
+            },
+            "description": "The ranked spending breakdown items.\n"
+          },
+          "totals": {
+            "description": "Summary totals for the full filtered breakdown.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AccountSpendingBreakdownTotalsObject"
+              }
+            ]
+          }
+        },
+        "required": [
+          "currency",
+          "accountId",
+          "groupBy",
+          "range",
+          "category",
+          "merchant",
+          "merchantName",
+          "nameMatchType",
+          "items",
+          "totals"
+        ]
+      },
+      "SpendingTimeseriesBucketEnum": {
+        "enum": [
+          "DAY",
+          "WEEK",
+          "MONTH",
+          "QUARTER",
+          "YEAR"
+        ],
+        "description": "Specifies the period size used to aggregate spending over time.\n"
+      },
+      "AccountSpendingTimeseriesRangeObject": {
+        "type": "object",
+        "description": "The resolved date range used to aggregate spending.\n",
+        "properties": {
+          "preset": {
+            "description": "The range preset used to select transactions.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpendingTimeseriesRangePresetEnum"
+              }
+            ]
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The inclusive start of the resolved range.\n"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The inclusive end of the resolved range.\n"
+          }
+        },
+        "required": [
+          "preset",
+          "since",
+          "until"
+        ]
+      },
+      "AccountSpendingTimeseriesSeriesObject": {
+        "type": "object",
+        "description": "A single aggregated spending bucket.\n",
+        "properties": {
+          "periodStart": {
+            "type": "string",
+            "description": "The RFC 3339 calendar date at which the bucket starts.\n"
+          },
+          "periodEnd": {
+            "type": "string",
+            "description": "The RFC 3339 calendar date at which the bucket ends.\n"
+          },
+          "label": {
+            "type": "string",
+            "description": "A display label for the bucket.\n"
+          },
+          "amount": {
+            "description": "The total spending amount in the bucket.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "transactionCount": {
+            "type": "integer",
+            "description": "The number of spending transactions included in the bucket.\n"
+          }
+        },
+        "required": [
+          "periodStart",
+          "periodEnd",
+          "label",
+          "amount",
+          "transactionCount"
+        ]
+      },
+      "AccountSpendingTimeseriesTotalsObject": {
+        "type": "object",
+        "description": "Summary totals across the full returned spending series.\n",
+        "properties": {
+          "amount": {
+            "description": "The total spending amount across all buckets.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          },
+          "transactionCount": {
+            "type": "integer",
+            "description": "The total number of spending transactions across all buckets.\n"
+          },
+          "averagePerBucket": {
+            "description": "The average spending amount per returned bucket.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MoneyObject"
+              }
+            ]
+          }
+        },
+        "required": [
+          "amount",
+          "transactionCount",
+          "averagePerBucket"
+        ]
+      },
+      "GetAccountSpendingTimeseriesResponse": {
+        "type": "object",
+        "description": "Successful response containing account spending aggregated over time.\n",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "description": "The ISO 4217 currency code used for the aggregated amounts.\n"
+          },
+          "accountId": {
+            "type": "string",
+            "description": "The unique identifier for the account that was aggregated.\n"
+          },
+          "bucket": {
+            "description": "The bucket size used to aggregate the returned series.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SpendingTimeseriesBucketEnum"
+              }
+            ]
+          },
+          "range": {
+            "description": "The resolved range used to select transactions.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AccountSpendingTimeseriesRangeObject"
+              }
+            ]
+          },
+          "category": {
+            "type": "string",
+            "nullable": true,
+            "description": "The category slug used to filter spending, if provided.\n"
+          },
+          "merchant": {
+            "type": "string",
+            "nullable": true,
+            "description": "The merchant UUID used to filter spending, if provided.\n"
+          },
+          "merchantName": {
+            "type": "string",
+            "nullable": true,
+            "description": "The merchant name used to filter spending, if provided.\n"
+          },
+          "nameMatchType": {
+            "type": "string",
+            "nullable": true,
+            "description": "The merchant name matching strategy used to filter spending, if provided.\n"
+          },
+          "series": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AccountSpendingTimeseriesSeriesObject"
+            },
+            "description": "The aggregated spending series.\n"
+          },
+          "totals": {
+            "description": "Summary totals for the returned series.\n",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AccountSpendingTimeseriesTotalsObject"
+              }
+            ]
+          }
+        },
+        "required": [
+          "currency",
+          "accountId",
+          "bucket",
+          "range",
+          "category",
+          "merchant",
+          "merchantName",
+          "nameMatchType",
+          "series",
+          "totals"
+        ]
       },
       "TagResource": {
         "type": "object",
@@ -587,15 +1765,23 @@
                         "description": "The link to retrieve the related resource(s) in this relationship.\n"
                       }
                     },
-                    "required": ["related"]
+                    "required": [
+                      "related"
+                    ]
                   }
                 }
               }
             },
-            "required": ["transactions"]
+            "required": [
+              "transactions"
+            ]
           }
         },
-        "required": ["type", "id", "relationships"]
+        "required": [
+          "type",
+          "id",
+          "relationships"
+        ]
       },
       "ListTagsResponse": {
         "type": "object",
@@ -622,10 +1808,16 @@
                 "description": "The link to the next page in the results. If this value is `null`\nthere is no next page.\n"
               }
             },
-            "required": ["prev", "next"]
+            "required": [
+              "prev",
+              "next"
+            ]
           }
         },
-        "required": ["data", "links"]
+        "required": [
+          "data",
+          "links"
+        ]
       },
       "TagInputResourceIdentifier": {
         "type": "object",
@@ -640,7 +1832,10 @@
             "description": "The label of the tag, which also acts as the tag’s unique identifier.\n"
           }
         },
-        "required": ["type", "id"]
+        "required": [
+          "type",
+          "id"
+        ]
       },
       "UpdateTransactionTagsRequest": {
         "type": "object",
@@ -654,10 +1849,15 @@
             "description": "The tags to add to or remove from the transaction.\n"
           }
         },
-        "required": ["data"]
+        "required": [
+          "data"
+        ]
       },
       "TransactionStatusEnum": {
-        "enum": ["HELD", "SETTLED"],
+        "enum": [
+          "HELD",
+          "SETTLED"
+        ],
         "description": "Specifies which stage of processing a transaction is currently at.\nCurrently returned values are `HELD` and `SETTLED`. When a transaction is\nheld, its account’s `availableBalance` is affected. When a transaction is\nsettled, its account’s `currentBalance` is affected.\n"
       },
       "HoldInfoObject": {
@@ -682,7 +1882,10 @@
             ]
           }
         },
-        "required": ["amount", "foreignAmount"]
+        "required": [
+          "amount",
+          "foreignAmount"
+        ]
       },
       "RoundUpObject": {
         "type": "object",
@@ -706,7 +1909,10 @@
             ]
           }
         },
-        "required": ["amount", "boostPortion"]
+        "required": [
+          "amount",
+          "boostPortion"
+        ]
       },
       "CashbackObject": {
         "type": "object",
@@ -725,7 +1931,10 @@
             ]
           }
         },
-        "required": ["description", "amount"]
+        "required": [
+          "description",
+          "amount"
+        ]
       },
       "CardPurchaseMethodEnum": {
         "enum": [
@@ -758,7 +1967,10 @@
             "description": "The last four digits of the card used for the purchase, if applicable.\n"
           }
         },
-        "required": ["method", "cardNumberSuffix"]
+        "required": [
+          "method",
+          "cardNumberSuffix"
+        ]
       },
       "NoteObject": {
         "type": "object",
@@ -769,7 +1981,9 @@
             "description": "A text note about the transaction.\n"
           }
         },
-        "required": ["text"]
+        "required": [
+          "text"
+        ]
       },
       "CustomerObject": {
         "type": "object",
@@ -780,7 +1994,9 @@
             "description": "The Upname or preferred name of the customer\n"
           }
         },
-        "required": ["displayName"]
+        "required": [
+          "displayName"
+        ]
       },
       "TransactionResource": {
         "type": "object",
@@ -908,6 +2124,10 @@
                     "$ref": "#/components/schemas/CustomerObject"
                   }
                 ]
+              },
+              "deepLinkURL": {
+                "type": "string",
+                "description": "A deep link to the transaction receipt screen in-app.\n"
               }
             },
             "required": [
@@ -926,7 +2146,8 @@
               "createdAt",
               "transactionType",
               "note",
-              "performingCustomer"
+              "performingCustomer",
+              "deepLinkURL"
             ]
           },
           "relationships": {
@@ -947,7 +2168,10 @@
                         "description": "The unique identifier of the resource within its type.\n"
                       }
                     },
-                    "required": ["type", "id"]
+                    "required": [
+                      "type",
+                      "id"
+                    ]
                   },
                   "links": {
                     "type": "object",
@@ -957,10 +2181,14 @@
                         "description": "The link to retrieve the related resource(s) in this relationship.\n"
                       }
                     },
-                    "required": ["related"]
+                    "required": [
+                      "related"
+                    ]
                   }
                 },
-                "required": ["data"]
+                "required": [
+                  "data"
+                ]
               },
               "transferAccount": {
                 "type": "object",
@@ -977,7 +2205,10 @@
                         "description": "The unique identifier of the resource within its type.\n"
                       }
                     },
-                    "required": ["type", "id"],
+                    "required": [
+                      "type",
+                      "id"
+                    ],
                     "nullable": true
                   },
                   "links": {
@@ -988,10 +2219,14 @@
                         "description": "The link to retrieve the related resource(s) in this relationship.\n"
                       }
                     },
-                    "required": ["related"]
+                    "required": [
+                      "related"
+                    ]
                   }
                 },
-                "required": ["data"],
+                "required": [
+                  "data"
+                ],
                 "description": "If this transaction is a transfer between accounts, this relationship\nwill contain the account the transaction went to/came from. The\n`amount` field can be used to determine the direction of the transfer.\n"
               },
               "category": {
@@ -1009,7 +2244,10 @@
                         "description": "The unique identifier of the resource within its type.\n"
                       }
                     },
-                    "required": ["type", "id"],
+                    "required": [
+                      "type",
+                      "id"
+                    ],
                     "nullable": true
                   },
                   "links": {
@@ -1024,10 +2262,14 @@
                         "description": "The link to retrieve the related resource(s) in this relationship.\n"
                       }
                     },
-                    "required": ["self"]
+                    "required": [
+                      "self"
+                    ]
                   }
                 },
-                "required": ["data"]
+                "required": [
+                  "data"
+                ]
               },
               "parentCategory": {
                 "type": "object",
@@ -1044,7 +2286,10 @@
                         "description": "The unique identifier of the resource within its type.\n"
                       }
                     },
-                    "required": ["type", "id"],
+                    "required": [
+                      "type",
+                      "id"
+                    ],
                     "nullable": true
                   },
                   "links": {
@@ -1055,10 +2300,14 @@
                         "description": "The link to retrieve the related resource(s) in this relationship.\n"
                       }
                     },
-                    "required": ["related"]
+                    "required": [
+                      "related"
+                    ]
                   }
                 },
-                "required": ["data"]
+                "required": [
+                  "data"
+                ]
               },
               "tags": {
                 "type": "object",
@@ -1077,7 +2326,10 @@
                           "description": "The label of the tag, which also acts as the tag’s unique identifier.\n"
                         }
                       },
-                      "required": ["type", "id"]
+                      "required": [
+                        "type",
+                        "id"
+                      ]
                     }
                   },
                   "links": {
@@ -1088,10 +2340,14 @@
                         "description": "The link to retrieve or modify linkage between this resources and the\nrelated resource(s) in this relationship.\n"
                       }
                     },
-                    "required": ["self"]
+                    "required": [
+                      "self"
+                    ]
                   }
                 },
-                "required": ["data"]
+                "required": [
+                  "data"
+                ]
               },
               "attachment": {
                 "type": "object",
@@ -1108,7 +2364,10 @@
                         "description": "The unique identifier of the resource within its type.\n"
                       }
                     },
-                    "required": ["type", "id"],
+                    "required": [
+                      "type",
+                      "id"
+                    ],
                     "nullable": true
                   },
                   "links": {
@@ -1119,10 +2378,14 @@
                         "description": "The link to retrieve the related resource(s) in this relationship.\n"
                       }
                     },
-                    "required": ["related"]
+                    "required": [
+                      "related"
+                    ]
                   }
                 },
-                "required": ["data"]
+                "required": [
+                  "data"
+                ]
               }
             },
             "required": [
@@ -1142,10 +2405,17 @@
                 "description": "The canonical link to this resource within the API.\n"
               }
             },
-            "required": ["self"]
+            "required": [
+              "self"
+            ]
           }
         },
-        "required": ["type", "id", "attributes", "relationships"]
+        "required": [
+          "type",
+          "id",
+          "attributes",
+          "relationships"
+        ]
       },
       "ListTransactionsResponse": {
         "type": "object",
@@ -1172,10 +2442,16 @@
                 "description": "The link to the next page in the results. If this value is `null`\nthere is no next page.\n"
               }
             },
-            "required": ["prev", "next"]
+            "required": [
+              "prev",
+              "next"
+            ]
           }
         },
-        "required": ["data", "links"]
+        "required": [
+          "data",
+          "links"
+        ]
       },
       "GetTransactionResponse": {
         "type": "object",
@@ -1190,7 +2466,9 @@
             ]
           }
         },
-        "required": ["data"]
+        "required": [
+          "data"
+        ]
       },
       "WebhookResource": {
         "type": "object",
@@ -1226,7 +2504,11 @@
                 "description": "The date-time at which this webhook was created.\n"
               }
             },
-            "required": ["url", "description", "createdAt"]
+            "required": [
+              "url",
+              "description",
+              "createdAt"
+            ]
           },
           "relationships": {
             "type": "object",
@@ -1242,12 +2524,16 @@
                         "description": "The link to retrieve the related resource(s) in this relationship.\n"
                       }
                     },
-                    "required": ["related"]
+                    "required": [
+                      "related"
+                    ]
                   }
                 }
               }
             },
-            "required": ["logs"]
+            "required": [
+              "logs"
+            ]
           },
           "links": {
             "type": "object",
@@ -1257,10 +2543,17 @@
                 "description": "The canonical link to this resource within the API.\n"
               }
             },
-            "required": ["self"]
+            "required": [
+              "self"
+            ]
           }
         },
-        "required": ["type", "id", "attributes", "relationships"]
+        "required": [
+          "type",
+          "id",
+          "attributes",
+          "relationships"
+        ]
       },
       "ListWebhooksResponse": {
         "type": "object",
@@ -1287,10 +2580,16 @@
                 "description": "The link to the next page in the results. If this value is `null`\nthere is no next page.\n"
               }
             },
-            "required": ["prev", "next"]
+            "required": [
+              "prev",
+              "next"
+            ]
           }
         },
-        "required": ["data", "links"]
+        "required": [
+          "data",
+          "links"
+        ]
       },
       "WebhookInputResource": {
         "type": "object",
@@ -1310,10 +2609,14 @@
                 "description": "An optional description for this webhook, up to 64 characters in\nlength.\n"
               }
             },
-            "required": ["url"]
+            "required": [
+              "url"
+            ]
           }
         },
-        "required": ["attributes"]
+        "required": [
+          "attributes"
+        ]
       },
       "CreateWebhookRequest": {
         "type": "object",
@@ -1328,7 +2631,9 @@
             ]
           }
         },
-        "required": ["data"]
+        "required": [
+          "data"
+        ]
       },
       "CreateWebhookResponse": {
         "type": "object",
@@ -1343,7 +2648,9 @@
             ]
           }
         },
-        "required": ["data"]
+        "required": [
+          "data"
+        ]
       },
       "WebhookEventTypeEnum": {
         "enum": [
@@ -1383,7 +2690,10 @@
                 "description": "The date-time at which this event was generated.\n"
               }
             },
-            "required": ["eventType", "createdAt"]
+            "required": [
+              "eventType",
+              "createdAt"
+            ]
           },
           "relationships": {
             "type": "object",
@@ -1403,7 +2713,10 @@
                         "description": "The unique identifier of the resource within its type.\n"
                       }
                     },
-                    "required": ["type", "id"]
+                    "required": [
+                      "type",
+                      "id"
+                    ]
                   },
                   "links": {
                     "type": "object",
@@ -1413,10 +2726,14 @@
                         "description": "The link to retrieve the related resource(s) in this relationship.\n"
                       }
                     },
-                    "required": ["related"]
+                    "required": [
+                      "related"
+                    ]
                   }
                 },
-                "required": ["data"]
+                "required": [
+                  "data"
+                ]
               },
               "transaction": {
                 "type": "object",
@@ -1433,7 +2750,10 @@
                         "description": "The unique identifier of the resource within its type.\n"
                       }
                     },
-                    "required": ["type", "id"]
+                    "required": [
+                      "type",
+                      "id"
+                    ]
                   },
                   "links": {
                     "type": "object",
@@ -1443,16 +2763,27 @@
                         "description": "The link to retrieve the related resource(s) in this relationship.\n"
                       }
                     },
-                    "required": ["related"]
+                    "required": [
+                      "related"
+                    ]
                   }
                 },
-                "required": ["data"]
+                "required": [
+                  "data"
+                ]
               }
             },
-            "required": ["webhook"]
+            "required": [
+              "webhook"
+            ]
           }
         },
-        "required": ["type", "id", "attributes", "relationships"]
+        "required": [
+          "type",
+          "id",
+          "attributes",
+          "relationships"
+        ]
       },
       "WebhookEventCallback": {
         "type": "object",
@@ -1467,7 +2798,9 @@
             ]
           }
         },
-        "required": ["data"]
+        "required": [
+          "data"
+        ]
       },
       "GetWebhookResponse": {
         "type": "object",
@@ -1482,10 +2815,16 @@
             ]
           }
         },
-        "required": ["data"]
+        "required": [
+          "data"
+        ]
       },
       "WebhookDeliveryStatusEnum": {
-        "enum": ["DELIVERED", "UNDELIVERABLE", "BAD_RESPONSE_CODE"],
+        "enum": [
+          "DELIVERED",
+          "UNDELIVERABLE",
+          "BAD_RESPONSE_CODE"
+        ],
         "description": "Specifies the nature of the success or failure of a webhook delivery\nattempt to the subscribed webhook URL. The currently returned values are\ndescribed below:\n\n- **`DELIVERED`**: The event was delivered to the webhook URL\n  successfully and a `200` response was received.\n- **`UNDELIVERABLE`**: The webhook URL was not reachable, or timed out.\n- **`BAD_RESPONSE_CODE`**: The event was delivered to the webhook URL\n  but a non-`200` response was received.\n"
       },
       "WebhookDeliveryLogResource": {
@@ -1511,7 +2850,9 @@
                     "description": "The payload that was sent in the request body.\n"
                   }
                 },
-                "required": ["body"],
+                "required": [
+                  "body"
+                ],
                 "description": "Information about the request that was sent to the webhook URL.\n"
               },
               "response": {
@@ -1526,7 +2867,10 @@
                     "description": "The payload that was received in the response body.\n"
                   }
                 },
-                "required": ["statusCode", "body"],
+                "required": [
+                  "statusCode",
+                  "body"
+                ],
                 "nullable": true,
                 "description": "Information about the response that was received from the webhook URL.\n"
               },
@@ -1544,7 +2888,12 @@
                 "description": "The date-time at which this log entry was created.\n"
               }
             },
-            "required": ["request", "response", "deliveryStatus", "createdAt"]
+            "required": [
+              "request",
+              "response",
+              "deliveryStatus",
+              "createdAt"
+            ]
           },
           "relationships": {
             "type": "object",
@@ -1564,16 +2913,28 @@
                         "description": "The unique identifier of the resource within its type.\n"
                       }
                     },
-                    "required": ["type", "id"]
+                    "required": [
+                      "type",
+                      "id"
+                    ]
                   }
                 },
-                "required": ["data"]
+                "required": [
+                  "data"
+                ]
               }
             },
-            "required": ["webhookEvent"]
+            "required": [
+              "webhookEvent"
+            ]
           }
         },
-        "required": ["type", "id", "attributes", "relationships"]
+        "required": [
+          "type",
+          "id",
+          "attributes",
+          "relationships"
+        ]
       },
       "ListWebhookDeliveryLogsResponse": {
         "type": "object",
@@ -1600,10 +2961,16 @@
                 "description": "The link to the next page in the results. If this value is `null`\nthere is no next page.\n"
               }
             },
-            "required": ["prev", "next"]
+            "required": [
+              "prev",
+              "next"
+            ]
           }
         },
-        "required": ["data", "links"]
+        "required": [
+          "data",
+          "links"
+        ]
       }
     }
   },
@@ -1620,6 +2987,14 @@
     {
       "name": "Categories",
       "description": "Categories enable understanding where your money goes by driving\npowerful insights in Up. All categories in Up are pre-defined\nand are automatically assigned to new purchases in most cases. A\nparent-child relationship is used to represent categories,\nhowever parent categories cannot be directly assigned to\ntransactions.\n"
+    },
+    {
+      "name": "Savers",
+      "description": "Savers are accounts used to earn interest and to hit savings\ngoals. Alongside standard Savers, Up offers Maybuy, Save Up 1000,\nEssentials and Home Deposit Savers, each of which provides\nadditional information specific to the product.\n"
+    },
+    {
+      "name": "Spending",
+      "description": "Spending insights summarise the outgoing transactions on an\naccount over a date range. Spending can be broken down into\nranked groups by category or merchant, or aggregated over time\ninto daily, weekly, monthly, quarterly or yearly periods.\n"
     },
     {
       "name": "Tags",
@@ -1645,7 +3020,9 @@
   "paths": {
     "/accounts": {
       "get": {
-        "tags": ["Accounts"],
+        "tags": [
+          "Accounts"
+        ],
         "summary": "List accounts",
         "description": "Retrieve a paginated list of all accounts for the currently\nauthenticated user. The returned list is paginated and can be scrolled\nby following the `prev` and `next` links where present.\n",
         "parameters": [
@@ -1678,6 +3055,16 @@
             "required": false,
             "example": "INDIVIDUAL",
             "description": "The account ownership structure for which to return\nrecords. This can be used to filter 2Up accounts from Up\naccounts.\n"
+          },
+          {
+            "name": "filter[accountStatus]",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AccountStatusEnum"
+            },
+            "required": false,
+            "example": "CURRENT",
+            "description": "The account history to use for `createdAt`. `ALL`\nreturns the date-time at which the account was first\nopened. `CURRENT` returns the date-time at which the\nactive Saver was created for saver accounts. This\nfilter has no effect on non-saver accounts.\n"
           }
         ],
         "responses": {
@@ -1694,7 +3081,7 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:z4qtHErGAZuuouwl"
+                  "Authorization": "Bearer up:demo:9Re7cJa9Yxmc37gc"
                 },
                 "pathParameters": {},
                 "queryParameters": {
@@ -1706,33 +3093,34 @@
                 "data": [
                   {
                     "type": "accounts",
-                    "id": "5b54e6ef-ecf1-4c49-aa03-2104a490c849",
+                    "id": "a5f5a423-2850-46e8-abf3-a837cc6fcd96",
                     "attributes": {
                       "displayName": "Spending",
                       "accountType": "TRANSACTIONAL",
+                      "accountSubtype": null,
                       "ownershipType": "INDIVIDUAL",
                       "balance": {
                         "currencyCode": "AUD",
                         "value": "1.00",
                         "valueInBaseUnits": 100
                       },
-                      "createdAt": "2024-08-06T12:18:29+10:00"
+                      "createdAt": "2026-12-01T10:39:45+11:00"
                     },
                     "relationships": {
                       "transactions": {
                         "links": {
-                          "related": "https://api.up.com.au/api/v1/accounts/5b54e6ef-ecf1-4c49-aa03-2104a490c849/transactions"
+                          "related": "https://api.up.com.au/api/v1/accounts/a5f5a423-2850-46e8-abf3-a837cc6fcd96/transactions"
                         }
                       }
                     },
                     "links": {
-                      "self": "https://api.up.com.au/api/v1/accounts/5b54e6ef-ecf1-4c49-aa03-2104a490c849"
+                      "self": "https://api.up.com.au/api/v1/accounts/a5f5a423-2850-46e8-abf3-a837cc6fcd96"
                     }
                   }
                 ],
                 "links": {
                   "prev": null,
-                  "next": "https://api.up.com.au/api/v1/accounts?page%5Bafter%5D=WyIyMDI0LTA4LTA2VDAyOjE4OjI5LjMwMzgzOTAwMFoiLCI1YjU0ZTZlZi1lY2YxLTRjNDktYWEwMy0yMTA0YTQ5MGM4NDkiXQ%3D%3D&page%5Bsize%5D=1"
+                  "next": "https://api.up.com.au/api/v1/accounts?page%5Bafter%5D=WyIyMDI2LTExLTMwVDIzOjM5OjQ1LjU1NDk0MzAwMFoiLCJhNWY1YTQyMy0yODUwLTQ2ZTgtYWJmMy1hODM3Y2M2ZmNkOTYiXQ%3D%3D&page%5Bsize%5D=1"
                 }
               }
             }
@@ -1742,7 +3130,9 @@
     },
     "/accounts/{id}": {
       "get": {
-        "tags": ["Accounts"],
+        "tags": [
+          "Accounts"
+        ],
         "summary": "Retrieve account",
         "description": "Retrieve a specific account by providing its unique identifier.\n",
         "parameters": [
@@ -1753,8 +3143,18 @@
               "type": "string"
             },
             "required": true,
-            "example": "7699cfe5-eabd-4855-bbe7-9dfe3f70cebf",
+            "example": "90575373-16b4-4d7d-a352-b5a9e16e4737",
             "description": "The unique identifier for the account.\n"
+          },
+          {
+            "name": "filter[accountStatus]",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AccountStatusEnum"
+            },
+            "required": false,
+            "example": "CURRENT",
+            "description": "The account history to use for `createdAt`. `ALL`\nreturns the date-time at which the account was first\nopened. `CURRENT` returns the date-time at which the\nactive Saver was created for saver accounts. This\nfilter has no effect on non-saver accounts.\n"
           }
         ],
         "responses": {
@@ -1771,10 +3171,10 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:dvJloDOxw0NWMnzk"
+                  "Authorization": "Bearer up:demo:3o2sCvjYDPPFOLKw"
                 },
                 "pathParameters": {
-                  "id": "e647dd54-4d10-41d0-8071-21eb0a3f6214"
+                  "id": "85cd2561-65ea-4b49-aae7-2b2fc7c73361"
                 },
                 "queryParameters": {},
                 "payload": null
@@ -1782,27 +3182,37 @@
               "response": {
                 "data": {
                   "type": "accounts",
-                  "id": "e647dd54-4d10-41d0-8071-21eb0a3f6214",
+                  "id": "85cd2561-65ea-4b49-aae7-2b2fc7c73361",
                   "attributes": {
                     "displayName": "🐷 Savings",
                     "accountType": "SAVER",
+                    "accountSubtype": "SAVER",
                     "ownershipType": "INDIVIDUAL",
                     "balance": {
                       "currencyCode": "AUD",
                       "value": "125.36",
                       "valueInBaseUnits": 12536
                     },
-                    "createdAt": "2024-08-06T12:18:30+10:00"
+                    "createdAt": "2026-12-01T10:39:46+11:00"
                   },
                   "relationships": {
+                    "saver": {
+                      "data": {
+                        "type": "savers",
+                        "id": "1d9b1e41-e612-41a0-894c-b25baaebee55"
+                      },
+                      "links": {
+                        "related": "https://api.up.com.au/api/v1/savers/1d9b1e41-e612-41a0-894c-b25baaebee55"
+                      }
+                    },
                     "transactions": {
                       "links": {
-                        "related": "https://api.up.com.au/api/v1/accounts/e647dd54-4d10-41d0-8071-21eb0a3f6214/transactions"
+                        "related": "https://api.up.com.au/api/v1/accounts/85cd2561-65ea-4b49-aae7-2b2fc7c73361/transactions"
                       }
                     }
                   },
                   "links": {
-                    "self": "https://api.up.com.au/api/v1/accounts/e647dd54-4d10-41d0-8071-21eb0a3f6214"
+                    "self": "https://api.up.com.au/api/v1/accounts/85cd2561-65ea-4b49-aae7-2b2fc7c73361"
                   }
                 }
               }
@@ -1813,9 +3223,23 @@
     },
     "/attachments": {
       "get": {
-        "tags": ["Attachments"],
+        "tags": [
+          "Attachments"
+        ],
         "summary": "List attachments",
         "description": "Retrieve a list of all attachments. The returned list is [paginated](#pagination) and can\nbe scrolled by following the `next` and `prev` links where present.\n",
+        "parameters": [
+          {
+            "name": "page[size]",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "required": false,
+            "example": 30,
+            "description": "The number of records to return in each page.\n"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -1830,7 +3254,7 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:cV5W9g033vq1tYZ4"
+                  "Authorization": "Bearer up:demo:YEdctWylX5fWqyEU"
                 },
                 "pathParameters": {},
                 "queryParameters": {},
@@ -1840,11 +3264,11 @@
                 "data": [
                   {
                     "type": "attachments",
-                    "id": "23bc06a0-cff4-40ae-bcb3-463fac19b5b0",
+                    "id": "56ff3ed3-ee5d-43bb-bc52-492d6e785a3b",
                     "attributes": {
-                      "createdAt": "2024-08-06T12:18:31+10:00",
-                      "fileURL": "http://localhost:8080/asset/customer_transaction_attachment.jpg?filename=uploads%2Fcustomer_transaction_attachments%2Fmodels%2Fattachment%2Ffile%2F1%2Fattachment.jpg&timestamp=1722910712&token=881b77d17579aa98214271fc29a3e4b4438b937e0e818b0f543fdb5bd921822c",
-                      "fileURLExpiresAt": "2024-08-06T12:33:32+10:00",
+                      "createdAt": "2026-12-01T10:39:47+11:00",
+                      "fileURL": "http://localhost:8080/asset/customer_transaction_attachment.jpg?filename=uploads%2Fcustomer_transaction_attachments%2Fmodels%2Fattachment%2Ffile%2F23%2Fattachment.jpg&timestamp=1796081987&token=0e084a3cdec2a73c492a5f2032a66c1d37290c6ba218abb306cc92f6b23d14e6",
+                      "fileURLExpiresAt": "2026-12-01T10:54:47+11:00",
                       "fileExtension": "jpg",
                       "fileContentType": "image/jpeg"
                     },
@@ -1852,24 +3276,24 @@
                       "transaction": {
                         "data": {
                           "type": "transactions",
-                          "id": "9dd0a25a-c5ca-46c6-8e07-420274d5e8fe"
+                          "id": "b0e33dde-e3a5-478e-baee-93f99644e2d2"
                         },
                         "links": {
-                          "related": "https://api.up.com.au/api/v1/transactions/9dd0a25a-c5ca-46c6-8e07-420274d5e8fe"
+                          "related": "https://api.up.com.au/api/v1/transactions/b0e33dde-e3a5-478e-baee-93f99644e2d2"
                         }
                       }
                     },
                     "links": {
-                      "self": "https://api.up.com.au/api/v1/attachments/23bc06a0-cff4-40ae-bcb3-463fac19b5b0"
+                      "self": "https://api.up.com.au/api/v1/attachments/56ff3ed3-ee5d-43bb-bc52-492d6e785a3b"
                     }
                   },
                   {
                     "type": "attachments",
-                    "id": "86f6e316-691e-48a6-b896-331362bb9b52",
+                    "id": "513082f3-9ff2-4157-8e8f-3693bdac8b2c",
                     "attributes": {
-                      "createdAt": "2024-08-06T12:18:31+10:00",
-                      "fileURL": "http://localhost:8080/asset/customer_transaction_attachment.jpg?filename=uploads%2Fcustomer_transaction_attachments%2Fmodels%2Fattachment%2Ffile%2F2%2Fattachment.jpg&timestamp=1722910712&token=a775955e0ae11f61b453dbdc9bd6d06b303a3aa4e6abacdcd1def8e4f8351559",
-                      "fileURLExpiresAt": "2024-08-06T12:33:32+10:00",
+                      "createdAt": "2026-12-01T10:39:47+11:00",
+                      "fileURL": "http://localhost:8080/asset/customer_transaction_attachment.jpg?filename=uploads%2Fcustomer_transaction_attachments%2Fmodels%2Fattachment%2Ffile%2F24%2Fattachment.jpg&timestamp=1796081987&token=39d2552e57b01c00f64ebcca8353b1a2ecef1e3e7672663b36ee4aeabeb6f58e",
+                      "fileURLExpiresAt": "2026-12-01T10:54:47+11:00",
                       "fileExtension": "jpg",
                       "fileContentType": "image/jpeg"
                     },
@@ -1877,15 +3301,15 @@
                       "transaction": {
                         "data": {
                           "type": "transactions",
-                          "id": "40390cc7-8c76-422f-b2a0-7a22c7d1c915"
+                          "id": "850f662d-f2c7-4791-b70e-4dc47911bfe4"
                         },
                         "links": {
-                          "related": "https://api.up.com.au/api/v1/transactions/40390cc7-8c76-422f-b2a0-7a22c7d1c915"
+                          "related": "https://api.up.com.au/api/v1/transactions/850f662d-f2c7-4791-b70e-4dc47911bfe4"
                         }
                       }
                     },
                     "links": {
-                      "self": "https://api.up.com.au/api/v1/attachments/86f6e316-691e-48a6-b896-331362bb9b52"
+                      "self": "https://api.up.com.au/api/v1/attachments/513082f3-9ff2-4157-8e8f-3693bdac8b2c"
                     }
                   }
                 ],
@@ -1901,7 +3325,9 @@
     },
     "/attachments/{id}": {
       "get": {
-        "tags": ["Attachments"],
+        "tags": [
+          "Attachments"
+        ],
         "summary": "Retrieve attachment",
         "description": "Retrieve a specific attachment by providing its unique identifier.\n",
         "parameters": [
@@ -1912,7 +3338,7 @@
               "type": "string"
             },
             "required": true,
-            "example": "3672d7fb-e56d-4c4a-b546-7c11ddb5e5e7",
+            "example": "190eb354-7799-4814-be4d-e3d1213953fb",
             "description": "The unique identifier for the attachment.\n"
           }
         ],
@@ -1930,10 +3356,10 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:lfQuAyww8UOTKTD4"
+                  "Authorization": "Bearer up:demo:L7oX6mL09KLpRfLr"
                 },
                 "pathParameters": {
-                  "id": "4fcb7c00-5332-41bb-ae5a-26b66dda316b"
+                  "id": "523f6597-b49f-42a2-9b82-a5aa2db10b21"
                 },
                 "queryParameters": {},
                 "payload": null
@@ -1941,11 +3367,11 @@
               "response": {
                 "data": {
                   "type": "attachments",
-                  "id": "4fcb7c00-5332-41bb-ae5a-26b66dda316b",
+                  "id": "523f6597-b49f-42a2-9b82-a5aa2db10b21",
                   "attributes": {
-                    "createdAt": "2024-08-06T12:18:33+10:00",
-                    "fileURL": "http://localhost:8080/asset/customer_transaction_attachment.jpg?filename=uploads%2Fcustomer_transaction_attachments%2Fmodels%2Fattachment%2Ffile%2F5%2Fattachment.jpg&timestamp=1722910713&token=3abc7139ebfbcaee1dc8a37d5bf0bc7d02334857919d7ce6695629bf340afbad",
-                    "fileURLExpiresAt": "2024-08-06T12:33:33+10:00",
+                    "createdAt": "2026-12-01T10:39:48+11:00",
+                    "fileURL": "http://localhost:8080/asset/customer_transaction_attachment.jpg?filename=uploads%2Fcustomer_transaction_attachments%2Fmodels%2Fattachment%2Ffile%2F27%2Fattachment.jpg&timestamp=1796081988&token=90e402a91278ddb2995af14b45d9a74bae9539b098a333806063f0be2bb7aec7",
+                    "fileURLExpiresAt": "2026-12-01T10:54:48+11:00",
                     "fileExtension": "jpg",
                     "fileContentType": "image/jpeg"
                   },
@@ -1953,15 +3379,15 @@
                     "transaction": {
                       "data": {
                         "type": "transactions",
-                        "id": "b416028a-9c12-4716-a759-94913fe4dd49"
+                        "id": "d8253d22-7bdf-4157-bc2d-d48567126302"
                       },
                       "links": {
-                        "related": "https://api.up.com.au/api/v1/transactions/b416028a-9c12-4716-a759-94913fe4dd49"
+                        "related": "https://api.up.com.au/api/v1/transactions/d8253d22-7bdf-4157-bc2d-d48567126302"
                       }
                     }
                   },
                   "links": {
-                    "self": "https://api.up.com.au/api/v1/attachments/4fcb7c00-5332-41bb-ae5a-26b66dda316b"
+                    "self": "https://api.up.com.au/api/v1/attachments/523f6597-b49f-42a2-9b82-a5aa2db10b21"
                   }
                 }
               }
@@ -1972,7 +3398,9 @@
     },
     "/categories": {
       "get": {
-        "tags": ["Categories"],
+        "tags": [
+          "Categories"
+        ],
         "summary": "List categories",
         "description": "Retrieve a list of all categories and their ancestry. The returned list\nis not paginated.\n",
         "parameters": [
@@ -2001,7 +3429,7 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:OTFUmA1YX3oq9Mtp"
+                  "Authorization": "Bearer up:demo:cWKl12OPZmzpI1bV"
                 },
                 "pathParameters": {},
                 "queryParameters": {
@@ -2074,7 +3502,9 @@
     },
     "/categories/{id}": {
       "get": {
-        "tags": ["Categories"],
+        "tags": [
+          "Categories"
+        ],
         "summary": "Retrieve category",
         "description": "Retrieve a specific category by providing its unique identifier.\n",
         "parameters": [
@@ -2103,7 +3533,7 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:h3cqAp7XGqD2Jpg4"
+                  "Authorization": "Bearer up:demo:Bq5Rl7Q5P7shq9Ol"
                 },
                 "pathParameters": {
                   "id": "home"
@@ -2146,7 +3576,9 @@
     },
     "/transactions/{transactionId}/relationships/category": {
       "patch": {
-        "tags": ["Categories"],
+        "tags": [
+          "Categories"
+        ],
         "summary": "Categorize transaction",
         "description": "Updates the category associated with a transaction. Only transactions\nfor which `isCategorizable` is set to true support this operation. The\n`id` is taken from the list exposed on `/categories` and cannot be one of\nthe top-level (parent) categories. To de-categorize a transaction, set\nthe entire `data` key to `null`. An HTTP `204` is returned on success.\nThe associated category, along with its request URL is also exposed via\nthe `category` relationship on the transaction resource returned from\n`/transactions/{id}`.\n",
         "requestBody": {
@@ -2166,7 +3598,7 @@
               "type": "string"
             },
             "required": true,
-            "example": "88b4ed70-7f15-4b46-a676-46aafad4c183",
+            "example": "72fab8d7-c58d-433a-baec-b4babb9eeda0",
             "description": "The unique identifier for the transaction.\n"
           }
         ],
@@ -2177,11 +3609,11 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:jxaEroUCArojsqOr",
+                  "Authorization": "Bearer up:demo:Sv8sdAR3NKdcffYb",
                   "Content-Type": "application/json"
                 },
                 "pathParameters": {
-                  "transactionId": "b2372db2-f032-4350-b276-bfe25467087b"
+                  "transactionId": "c2f4553c-eff2-4f8b-a2e5-7e2477f01403"
                 },
                 "queryParameters": {},
                 "payload": {
@@ -2199,7 +3631,9 @@
     },
     "/util/ping": {
       "get": {
-        "tags": ["Utility endpoints"],
+        "tags": [
+          "Utility endpoints"
+        ],
         "summary": "Ping",
         "description": "Make a basic ping request to the API. This is useful to verify that\nauthentication is functioning correctly. On authentication success an\nHTTP `200` status is returned. On failure an HTTP `401` error response\nis returned.\n",
         "responses": {
@@ -2216,7 +3650,7 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:qrwv9tQgS76mnS9G"
+                  "Authorization": "Bearer up:demo:9QTVzQdjEozV1Jfv"
                 },
                 "pathParameters": {},
                 "queryParameters": {},
@@ -2224,7 +3658,7 @@
               },
               "response": {
                 "meta": {
-                  "id": "f8178615-7fd7-47a6-9a6e-cf62b3313848",
+                  "id": "89405693-ae76-4aad-9a3f-a684216d3eb1",
                   "statusEmoji": "⚡️"
                 }
               }
@@ -2261,9 +3695,659 @@
         }
       }
     },
+    "/savers": {
+      "get": {
+        "tags": [
+          "Savers"
+        ],
+        "summary": "List savers",
+        "description": "Retrieve a list of all active Savers for the currently authenticated\nuser, including Maybuy, Save Up 1000, Essentials and Home Deposit\nSavers. Each Saver includes its shared details along with information\nspecific to its `saverType`. The returned list is\n[paginated](#pagination) and can be scrolled by following the `next`\nand `prev` links where present. Results are ordered oldest first to\nnewest last.\n",
+        "parameters": [
+          {
+            "name": "page[size]",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "required": false,
+            "example": 30,
+            "description": "The number of records to return in each page.\n"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListSaversResponse"
+                }
+              }
+            },
+            "x-up:example": {
+              "type": "exampleRequestResponse",
+              "request": {
+                "headers": {
+                  "Authorization": "Bearer up:demo:gEd7upoQN3Tjif2u"
+                },
+                "pathParameters": {},
+                "queryParameters": {
+                  "page[size]": 1
+                },
+                "payload": null
+              },
+              "response": {
+                "data": [
+                  {
+                    "type": "savers",
+                    "id": "89dd80c9-2090-4188-b5cf-fd3be785918a",
+                    "attributes": {
+                      "saverType": "SAVER",
+                      "ownershipType": "INDIVIDUAL",
+                      "balance": {
+                        "currencyCode": "AUD",
+                        "value": "500.00",
+                        "valueInBaseUnits": 50000
+                      },
+                      "createdAt": "2026-12-01T10:39:51+11:00",
+                      "saverInfo": {
+                        "name": "Holiday",
+                        "goalAmount": null,
+                        "goalDate": null,
+                        "amountToReachGoal": null,
+                        "iconType": ":sunny:",
+                        "locked": false,
+                        "roundUpsEnabled": false,
+                        "autoTransferEnabled": false,
+                        "autoTransferPaused": false
+                      },
+                      "maybuyInfo": null,
+                      "saveUpInfo": null,
+                      "essentialsInfo": null,
+                      "homeDepositInfo": null
+                    },
+                    "relationships": {
+                      "account": {
+                        "data": {
+                          "type": "accounts",
+                          "id": "cd7f2f58-b300-4f20-8d92-3adef311bf4c"
+                        },
+                        "links": {
+                          "related": "https://api.up.com.au/api/v1/accounts/cd7f2f58-b300-4f20-8d92-3adef311bf4c"
+                        }
+                      }
+                    },
+                    "links": {
+                      "self": "https://api.up.com.au/api/v1/savers/89dd80c9-2090-4188-b5cf-fd3be785918a"
+                    }
+                  }
+                ],
+                "links": {
+                  "prev": null,
+                  "next": "https://api.up.com.au/api/v1/savers?page%5Bafter%5D=WyIyMDI2LTExLTMwVDIzOjM5OjUxLjg0NjgxMTAwMFoiLCI4OWRkODBjOS0yMDkwLTQxODgtYjVjZi1mZDNiZTc4NTkxOGEiXQ%3D%3D&page%5Bsize%5D=1"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/savers/{id}": {
+      "get": {
+        "tags": [
+          "Savers"
+        ],
+        "summary": "Retrieve saver",
+        "description": "Retrieve a specific Saver by providing its unique identifier.\n",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "2f1cb922-88a5-4f0a-8b0b-b65920178655",
+            "description": "The unique identifier for the Saver.\n"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSaverResponse"
+                }
+              }
+            },
+            "x-up:example": {
+              "type": "exampleRequestResponse",
+              "request": {
+                "headers": {
+                  "Authorization": "Bearer up:demo:yHkfOFyfdb4KydAx"
+                },
+                "pathParameters": {
+                  "id": "14953f0d-38bb-4ec0-bfd1-d35909fa8c36"
+                },
+                "queryParameters": {},
+                "payload": null
+              },
+              "response": {
+                "data": {
+                  "type": "savers",
+                  "id": "14953f0d-38bb-4ec0-bfd1-d35909fa8c36",
+                  "attributes": {
+                    "saverType": "MAYBUY",
+                    "ownershipType": "INDIVIDUAL",
+                    "balance": {
+                      "currencyCode": "AUD",
+                      "value": "134.76",
+                      "valueInBaseUnits": 13476
+                    },
+                    "createdAt": "2026-12-01T10:39:52+11:00",
+                    "saverInfo": {
+                      "name": "Nintendo Switch OLED",
+                      "goalAmount": {
+                        "currencyCode": "AUD",
+                        "value": "539.01",
+                        "valueInBaseUnits": 53901
+                      },
+                      "goalDate": null,
+                      "amountToReachGoal": {
+                        "currencyCode": "AUD",
+                        "value": "404.25",
+                        "valueInBaseUnits": 40425
+                      },
+                      "iconType": ":maybuy:",
+                      "locked": false,
+                      "roundUpsEnabled": false,
+                      "autoTransferEnabled": true,
+                      "autoTransferPaused": false
+                    },
+                    "maybuyInfo": {
+                      "url": "https://example.com/nintendo-switch",
+                      "price": {
+                        "currencyCode": "AUD",
+                        "value": "539.01",
+                        "valueInBaseUnits": 53901
+                      },
+                      "installments": 4,
+                      "installmentFrequency": "FORTNIGHTLY",
+                      "installmentAmount": {
+                        "currencyCode": "AUD",
+                        "value": "134.75",
+                        "valueInBaseUnits": 13475
+                      },
+                      "status": "ACTIVE",
+                      "createdAt": "2026-12-01T10:39:52+11:00",
+                      "savedAt": null,
+                      "boughtAt": null,
+                      "completedAt": null,
+                      "completedInstallments": 0,
+                      "remainingInstallments": 3,
+                      "remainingAmount": {
+                        "currencyCode": "AUD",
+                        "value": "404.25",
+                        "valueInBaseUnits": 40425
+                      },
+                      "nextScheduledAt": "2026-12-15T10:39:52+11:00"
+                    },
+                    "saveUpInfo": null,
+                    "essentialsInfo": null,
+                    "homeDepositInfo": null
+                  },
+                  "relationships": {
+                    "account": {
+                      "data": {
+                        "type": "accounts",
+                        "id": "76614907-841a-479a-b975-91902986f5a3"
+                      },
+                      "links": {
+                        "related": "https://api.up.com.au/api/v1/accounts/76614907-841a-479a-b975-91902986f5a3"
+                      }
+                    }
+                  },
+                  "links": {
+                    "self": "https://api.up.com.au/api/v1/savers/14953f0d-38bb-4ec0-bfd1-d35909fa8c36"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/accounts/{accountId}/spending_breakdown": {
+      "get": {
+        "tags": [
+          "Spending"
+        ],
+        "summary": "Retrieve spending breakdown by account",
+        "description": "Retrieve the spending for a specific account over a date range, grouped\nby parent category, category or merchant. Spending is the total of\noutgoing transactions, and groups are ranked from the largest amount\nto the smallest, and at most `limit` groups are returned. Each group\nincludes its share of all matching spending as a percentage, and\n`totals` summarise all matching spending, including groups beyond the\n`limit`. Transactions without a category or merchant are grouped as\n`uncategorized` or `unknown_merchant` respectively.\n",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "184d2a71-eff8-4a14-a607-753ff2842884",
+            "description": "The unique identifier for the account.\n"
+          },
+          {
+            "name": "groupBy",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SpendingBreakdownGroupByEnum"
+            },
+            "required": true,
+            "example": "MERCHANT",
+            "description": "The grouping used to rank spending.\n"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "required": false,
+            "example": 5,
+            "description": "The maximum number of ranked groups to return, between\n`1` and `100`. Defaults to `10`.\n"
+          },
+          {
+            "name": "range[preset]",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SpendingTimeseriesRangePresetEnum"
+            },
+            "required": true,
+            "example": "LAST_30_DAYS",
+            "description": "The date range from which to aggregate spending. Relative\npresets are resolved in the customer's time zone and\ninclude the current day. Use `CUSTOM` together with\n`range[since]` and `range[until]` to specify an explicit\nrange.\n"
+          },
+          {
+            "name": "range[since]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "required": false,
+            "example": "2026-01-01T00:00:00+10:00",
+            "description": "The start date-time of a `CUSTOM` range, formatted\naccording to rfc-3339. Required when `range[preset]` is\n`CUSTOM` and not permitted otherwise.\n"
+          },
+          {
+            "name": "range[until]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "required": false,
+            "example": "2026-03-31T23:59:59+10:00",
+            "description": "The end date-time of a `CUSTOM` range, formatted\naccording to rfc-3339. Required when `range[preset]` is\n`CUSTOM` and not permitted otherwise. Must not be\nearlier than `range[since]`, and the range must span no\nmore than 2 years.\n"
+          },
+          {
+            "name": "filter[category]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "example": "good-life",
+            "description": "The category identifier for which to aggregate spending.\nBoth parent and child categories can be filtered through\nthis parameter. Providing an invalid category identifier\nresults in a `404` response.\n"
+          },
+          {
+            "name": "filter[merchant]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "example": "56dfd5c0-6758-4e9b-8140-2ff577b46a4a",
+            "description": "The unique identifier of the merchant for which to\naggregate spending. Providing an unknown merchant\nidentifier results in a `404` response. Cannot be\ncombined with `filter[merchant.name]`.\n"
+          },
+          {
+            "name": "filter[merchant.name]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "example": "Spotify",
+            "description": "The merchant name for which to aggregate spending. Must\nbe at least 3 characters long. Cannot be combined with\n`filter[merchant]`.\n"
+          },
+          {
+            "name": "filter[merchant.name.matchType]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "example": "PARTIAL",
+            "description": "How `filter[merchant.name]` is matched against merchant\nnames, ignoring case. Either `EXACT` (the default) or\n`PARTIAL`. May only be provided with\n`filter[merchant.name]`.\n"
+          },
+          {
+            "name": "filter[accountStatus]",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AccountStatusEnum"
+            },
+            "required": false,
+            "example": "CURRENT",
+            "description": "The account transaction history to aggregate. `ALL`\nincludes transactions from all saver lifecycles.\n`CURRENT` limits saver transactions to the active\nlifecycle. This filter has no effect on non-saver\naccounts.\n"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAccountSpendingBreakdownResponse"
+                }
+              }
+            },
+            "x-up:example": {
+              "type": "exampleRequestResponse",
+              "request": {
+                "headers": {
+                  "Authorization": "Bearer up:demo:uxHyz6uxTkB4lbKG"
+                },
+                "pathParameters": {
+                  "accountId": "34c4e186-69bb-445d-bc08-495f1f8be771"
+                },
+                "queryParameters": {
+                  "groupBy": "MERCHANT",
+                  "limit": 5,
+                  "range[preset]": "LAST_30_DAYS"
+                },
+                "payload": null
+              },
+              "response": {
+                "currency": "AUD",
+                "accountId": "34c4e186-69bb-445d-bc08-495f1f8be771",
+                "groupBy": "MERCHANT",
+                "range": {
+                  "preset": "LAST_30_DAYS",
+                  "since": "2026-11-02T00:00:00+11:00",
+                  "until": "2026-12-01T23:59:59+11:00"
+                },
+                "category": null,
+                "merchant": null,
+                "merchantName": null,
+                "nameMatchType": null,
+                "items": [
+                  {
+                    "id": "489d2284-8eb7-48f3-9074-75cdf39bde1b",
+                    "label": "Hobba",
+                    "amount": {
+                      "currencyCode": "AUD",
+                      "value": "40.50",
+                      "valueInBaseUnits": 4050
+                    },
+                    "transactionCount": 2,
+                    "percentage": 77.2
+                  },
+                  {
+                    "id": "6396d654-074e-4333-9f23-3c38166e4464",
+                    "label": "Spotify",
+                    "amount": {
+                      "currencyCode": "AUD",
+                      "value": "11.95",
+                      "valueInBaseUnits": 1195
+                    },
+                    "transactionCount": 1,
+                    "percentage": 22.8
+                  }
+                ],
+                "totals": {
+                  "amount": {
+                    "currencyCode": "AUD",
+                    "value": "52.45",
+                    "valueInBaseUnits": 5245
+                  },
+                  "transactionCount": 3,
+                  "itemCount": 2
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/accounts/{accountId}/spending_timeseries": {
+      "get": {
+        "tags": [
+          "Spending"
+        ],
+        "summary": "Retrieve spending timeseries by account",
+        "description": "Retrieve the spending for a specific account over a date range,\naggregated into consecutive periods of the requested `bucket` size.\nSpending is the total of outgoing transactions. Periods are calculated\nin the customer's time zone, weeks start on Monday, and periods without\nspending are included with a zero amount.\n",
+        "parameters": [
+          {
+            "name": "accountId",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "example": "860767f4-8905-4c4e-af07-26d9288e734c",
+            "description": "The unique identifier for the account.\n"
+          },
+          {
+            "name": "bucket",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SpendingTimeseriesBucketEnum"
+            },
+            "required": true,
+            "example": "WEEK",
+            "description": "The period size used to aggregate spending.\n"
+          },
+          {
+            "name": "range[preset]",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SpendingTimeseriesRangePresetEnum"
+            },
+            "required": true,
+            "example": "LAST_30_DAYS",
+            "description": "The date range from which to aggregate spending. Relative\npresets are resolved in the customer's time zone and\ninclude the current day. Use `CUSTOM` together with\n`range[since]` and `range[until]` to specify an explicit\nrange.\n"
+          },
+          {
+            "name": "range[since]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "required": false,
+            "example": "2026-01-01T00:00:00+10:00",
+            "description": "The start date-time of a `CUSTOM` range, formatted\naccording to rfc-3339. Required when `range[preset]` is\n`CUSTOM` and not permitted otherwise.\n"
+          },
+          {
+            "name": "range[until]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "required": false,
+            "example": "2026-03-31T23:59:59+10:00",
+            "description": "The end date-time of a `CUSTOM` range, formatted\naccording to rfc-3339. Required when `range[preset]` is\n`CUSTOM` and not permitted otherwise. Must not be\nearlier than `range[since]`, and the range must span no\nmore than 2 years.\n"
+          },
+          {
+            "name": "filter[category]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "example": "good-life",
+            "description": "The category identifier for which to aggregate spending.\nBoth parent and child categories can be filtered through\nthis parameter. Providing an invalid category identifier\nresults in a `404` response.\n"
+          },
+          {
+            "name": "filter[merchant]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "example": "9656a602-8f78-4fe3-a152-ee48d3832627",
+            "description": "The unique identifier of the merchant for which to\naggregate spending. Providing an unknown merchant\nidentifier results in a `404` response. Cannot be\ncombined with `filter[merchant.name]`.\n"
+          },
+          {
+            "name": "filter[merchant.name]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "example": "Spotify",
+            "description": "The merchant name for which to aggregate spending. Must\nbe at least 3 characters long. Cannot be combined with\n`filter[merchant]`.\n"
+          },
+          {
+            "name": "filter[merchant.name.matchType]",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "required": false,
+            "example": "PARTIAL",
+            "description": "How `filter[merchant.name]` is matched against merchant\nnames, ignoring case. Either `EXACT` (the default) or\n`PARTIAL`. May only be provided with\n`filter[merchant.name]`.\n"
+          },
+          {
+            "name": "filter[accountStatus]",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AccountStatusEnum"
+            },
+            "required": false,
+            "example": "CURRENT",
+            "description": "The account transaction history to aggregate. `ALL`\nincludes transactions from all saver lifecycles.\n`CURRENT` limits saver transactions to the active\nlifecycle. This filter has no effect on non-saver\naccounts.\n"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetAccountSpendingTimeseriesResponse"
+                }
+              }
+            },
+            "x-up:example": {
+              "type": "exampleRequestResponse",
+              "request": {
+                "headers": {
+                  "Authorization": "Bearer up:demo:IlFPLg0rdpg65F7L"
+                },
+                "pathParameters": {
+                  "accountId": "a0737f3d-7929-4cea-b92d-382a3643d8bd"
+                },
+                "queryParameters": {
+                  "bucket": "WEEK",
+                  "range[preset]": "LAST_30_DAYS",
+                  "filter[category]": "good-life"
+                },
+                "payload": null
+              },
+              "response": {
+                "currency": "AUD",
+                "accountId": "a0737f3d-7929-4cea-b92d-382a3643d8bd",
+                "bucket": "WEEK",
+                "range": {
+                  "preset": "LAST_30_DAYS",
+                  "since": "2026-11-02T00:00:00+11:00",
+                  "until": "2026-12-01T23:59:59+11:00"
+                },
+                "category": "good-life",
+                "merchant": null,
+                "merchantName": null,
+                "nameMatchType": null,
+                "series": [
+                  {
+                    "periodStart": "2026-11-02",
+                    "periodEnd": "2026-11-08",
+                    "label": "2 Nov 2026 - 8 Nov 2026",
+                    "amount": {
+                      "currencyCode": "AUD",
+                      "value": "0.00",
+                      "valueInBaseUnits": 0
+                    },
+                    "transactionCount": 0
+                  },
+                  {
+                    "periodStart": "2026-11-09",
+                    "periodEnd": "2026-11-15",
+                    "label": "9 Nov 2026 - 15 Nov 2026",
+                    "amount": {
+                      "currencyCode": "AUD",
+                      "value": "22.00",
+                      "valueInBaseUnits": 2200
+                    },
+                    "transactionCount": 1
+                  },
+                  {
+                    "periodStart": "2026-11-16",
+                    "periodEnd": "2026-11-22",
+                    "label": "16 Nov 2026 - 22 Nov 2026",
+                    "amount": {
+                      "currencyCode": "AUD",
+                      "value": "18.50",
+                      "valueInBaseUnits": 1850
+                    },
+                    "transactionCount": 1
+                  },
+                  {
+                    "periodStart": "2026-11-23",
+                    "periodEnd": "2026-11-29",
+                    "label": "23 Nov 2026 - 29 Nov 2026",
+                    "amount": {
+                      "currencyCode": "AUD",
+                      "value": "11.95",
+                      "valueInBaseUnits": 1195
+                    },
+                    "transactionCount": 1
+                  },
+                  {
+                    "periodStart": "2026-11-30",
+                    "periodEnd": "2026-12-06",
+                    "label": "30 Nov 2026 - 6 Dec 2026",
+                    "amount": {
+                      "currencyCode": "AUD",
+                      "value": "0.00",
+                      "valueInBaseUnits": 0
+                    },
+                    "transactionCount": 0
+                  }
+                ],
+                "totals": {
+                  "amount": {
+                    "currencyCode": "AUD",
+                    "value": "52.45",
+                    "valueInBaseUnits": 5245
+                  },
+                  "transactionCount": 3,
+                  "averagePerBucket": {
+                    "currencyCode": "AUD",
+                    "value": "10.49",
+                    "valueInBaseUnits": 1049
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/tags": {
       "get": {
-        "tags": ["Tags"],
+        "tags": [
+          "Tags"
+        ],
         "summary": "List tags",
         "description": "Retrieve a list of all tags currently in use. The returned list is\n[paginated](#pagination) and can be scrolled by following the `next`\nand `prev` links where present. Results are ordered lexicographically.\nThe `transactions` relationship for each tag exposes a link\nto get the transactions with the given tag.\n",
         "parameters": [
@@ -2292,7 +4376,7 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:bXd8NjT6vO5gfMvG"
+                  "Authorization": "Bearer up:demo:P5T9653Txi5v18cG"
                 },
                 "pathParameters": {},
                 "queryParameters": {
@@ -2337,7 +4421,9 @@
     },
     "/transactions/{transactionId}/relationships/tags": {
       "post": {
-        "tags": ["Tags"],
+        "tags": [
+          "Tags"
+        ],
         "summary": "Add tags to transaction",
         "description": "Associates one or more tags with a specific transaction. No more than 6\ntags may be present on any single transaction. Duplicate tags are\nsilently ignored. An HTTP `204` is returned on success. The associated\ntags, along with this request URL, are also exposed via the `tags`\nrelationship on the transaction resource returned from\n`/transactions/{id}`.\n",
         "requestBody": {
@@ -2357,7 +4443,7 @@
               "type": "string"
             },
             "required": true,
-            "example": "6259eac2-feac-417d-893e-84876c575913",
+            "example": "8cc4f02d-858e-4a4d-8bf1-3d1d870f12bf",
             "description": "The unique identifier for the transaction.\n"
           }
         ],
@@ -2368,11 +4454,11 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:UvlljHmCb9A9P78m",
+                  "Authorization": "Bearer up:demo:LHFY1jkq1mxiJ4TM",
                   "Content-Type": "application/json"
                 },
                 "pathParameters": {
-                  "transactionId": "667fd9d3-05d7-4eb4-b496-a406ca7da08d"
+                  "transactionId": "eb4cdee2-9b4b-4a65-9c5f-83fae11dcb3c"
                 },
                 "queryParameters": {},
                 "payload": {
@@ -2394,7 +4480,9 @@
         }
       },
       "delete": {
-        "tags": ["Tags"],
+        "tags": [
+          "Tags"
+        ],
         "summary": "Remove tags from transaction",
         "description": "Disassociates one or more tags from a specific transaction. Tags that are\nnot associated are silently ignored. An HTTP `204` is returned on\nsuccess. The associated tags, along with this request URL, are also\nexposed via the `tags` relationship on the transaction resource returned\nfrom `/transactions/{id}`.\n",
         "requestBody": {
@@ -2414,7 +4502,7 @@
               "type": "string"
             },
             "required": true,
-            "example": "86aacb90-a718-43f2-bb06-c1e32542ab26",
+            "example": "a15699e7-1efd-481d-bb41-9a236b2ce0fb",
             "description": "The unique identifier for the transaction.\n"
           }
         ],
@@ -2425,11 +4513,11 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:RFntp7VQQkErMliU",
+                  "Authorization": "Bearer up:demo:zvAwzOYcN5MK1PXL",
                   "Content-Type": "application/json"
                 },
                 "pathParameters": {
-                  "transactionId": "8f3bd8ef-8d89-4e86-8d10-aa3e61c4afd6"
+                  "transactionId": "6006aa03-1b13-4185-863d-c0e1780472cc"
                 },
                 "queryParameters": {},
                 "payload": {
@@ -2453,7 +4541,9 @@
     },
     "/transactions": {
       "get": {
-        "tags": ["Transactions"],
+        "tags": [
+          "Transactions"
+        ],
         "summary": "List transactions",
         "description": "Retrieve a list of all transactions across all accounts for the currently\nauthenticated user. The returned list is [paginated](#pagination) and can\nbe scrolled by following the `next` and `prev` links where present. To\nnarrow the results to a specific date range pass one or both of\n`filter[since]` and `filter[until]` in the query string. These filter\nparameters **should not** be used for pagination. Results are ordered\nnewest first to oldest last.\n",
         "parameters": [
@@ -2476,6 +4566,16 @@
             "required": false,
             "example": "HELD",
             "description": "The transaction status for which to return records. This\ncan be used to filter `HELD` transactions from those\nthat are `SETTLED`.\n"
+          },
+          {
+            "name": "filter[accountStatus]",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AccountStatusEnum"
+            },
+            "required": false,
+            "example": "CURRENT",
+            "description": "The account transaction history to return. `ALL` includes\ntransactions from all saver lifecycles. `CURRENT` limits\nsaver transactions to the active lifecycle. This filter\nhas no effect on non-saver accounts.\n"
           },
           {
             "name": "filter[since]",
@@ -2534,7 +4634,7 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:x2IN1pBWVKpwYQ1C"
+                  "Authorization": "Bearer up:demo:OR97MYsLskQBLymZ"
                 },
                 "pathParameters": {},
                 "queryParameters": {
@@ -2548,7 +4648,7 @@
                 "data": [
                   {
                     "type": "transactions",
-                    "id": "e38f484c-276e-4e87-9031-224564067d83",
+                    "id": "2bb615fa-d366-43e9-a91d-928968c15497",
                     "attributes": {
                       "status": "SETTLED",
                       "rawText": null,
@@ -2565,22 +4665,23 @@
                       },
                       "foreignAmount": null,
                       "cardPurchaseMethod": null,
-                      "settledAt": "2024-08-05T05:16:50+10:00",
-                      "createdAt": "2024-08-05T05:16:50+10:00",
+                      "settledAt": "2026-11-30T03:38:03+11:00",
+                      "createdAt": "2026-11-30T03:38:03+11:00",
                       "transactionType": null,
                       "note": null,
                       "performingCustomer": {
                         "displayName": "Bobby"
-                      }
+                      },
+                      "deepLinkURL": "up://transaction/VHJhbnNhY3Rpb24tMTQzNzk="
                     },
                     "relationships": {
                       "account": {
                         "data": {
                           "type": "accounts",
-                          "id": "b47aa85f-0b67-46b2-a8d4-902f8e8b9d97"
+                          "id": "32f23aae-f41e-496e-b7ba-c4992ec4e6e7"
                         },
                         "links": {
-                          "related": "https://api.up.com.au/api/v1/accounts/b47aa85f-0b67-46b2-a8d4-902f8e8b9d97"
+                          "related": "https://api.up.com.au/api/v1/accounts/32f23aae-f41e-496e-b7ba-c4992ec4e6e7"
                         }
                       },
                       "transferAccount": {
@@ -2589,7 +4690,7 @@
                       "category": {
                         "data": null,
                         "links": {
-                          "self": "https://api.up.com.au/api/v1/transactions/e38f484c-276e-4e87-9031-224564067d83/relationships/category"
+                          "self": "https://api.up.com.au/api/v1/transactions/2bb615fa-d366-43e9-a91d-928968c15497/relationships/category"
                         }
                       },
                       "parentCategory": {
@@ -2603,7 +4704,7 @@
                           }
                         ],
                         "links": {
-                          "self": "https://api.up.com.au/api/v1/transactions/e38f484c-276e-4e87-9031-224564067d83/relationships/tags"
+                          "self": "https://api.up.com.au/api/v1/transactions/2bb615fa-d366-43e9-a91d-928968c15497/relationships/tags"
                         }
                       },
                       "attachment": {
@@ -2611,7 +4712,7 @@
                       }
                     },
                     "links": {
-                      "self": "https://api.up.com.au/api/v1/transactions/e38f484c-276e-4e87-9031-224564067d83"
+                      "self": "https://api.up.com.au/api/v1/transactions/2bb615fa-d366-43e9-a91d-928968c15497"
                     }
                   }
                 ],
@@ -2627,7 +4728,9 @@
     },
     "/transactions/{id}": {
       "get": {
-        "tags": ["Transactions"],
+        "tags": [
+          "Transactions"
+        ],
         "summary": "Retrieve transaction",
         "description": "Retrieve a specific transaction by providing its unique identifier.\n",
         "parameters": [
@@ -2638,8 +4741,18 @@
               "type": "string"
             },
             "required": true,
-            "example": "57a749fd-4fc9-40da-a8d9-ec9cf1d8c9ff",
+            "example": "d6b967c8-d6f9-4cce-9931-94a34794b82d",
             "description": "The unique identifier for the transaction.\n"
+          },
+          {
+            "name": "filter[accountStatus]",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AccountStatusEnum"
+            },
+            "required": false,
+            "example": "CURRENT",
+            "description": "The account transaction history from which to return the\ntransaction. `ALL` includes transactions from all saver\nlifecycles. `CURRENT` returns a `404` response for saver\ntransactions outside the active lifecycle. This filter\nhas no effect on non-saver accounts.\n"
           }
         ],
         "responses": {
@@ -2656,10 +4769,10 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:zaoUoVWJiy1FHOQ5"
+                  "Authorization": "Bearer up:demo:EOeNgqZQ4Rp111jX"
                 },
                 "pathParameters": {
-                  "id": "20f1a541-356b-4363-aeba-18e21661b8e5"
+                  "id": "5832dbcd-3d69-451a-99ca-2c2eec8a1538"
                 },
                 "queryParameters": {},
                 "payload": null
@@ -2667,7 +4780,7 @@
               "response": {
                 "data": {
                   "type": "transactions",
-                  "id": "20f1a541-356b-4363-aeba-18e21661b8e5",
+                  "id": "5832dbcd-3d69-451a-99ca-2c2eec8a1538",
                   "attributes": {
                     "status": "SETTLED",
                     "rawText": "WARUNG BEBEK, UBUD INDONES",
@@ -2698,29 +4811,30 @@
                     },
                     "foreignAmount": {
                       "currencyCode": "IDR",
-                      "value": "-1053698.77",
+                      "value": "-1053698,77",
                       "valueInBaseUnits": -105369877
                     },
                     "cardPurchaseMethod": {
                       "method": "CARD_ON_FILE",
                       "cardNumberSuffix": "0001"
                     },
-                    "settledAt": "2024-08-03T04:00:00+10:00",
-                    "createdAt": "2024-08-03T04:00:00+10:00",
+                    "settledAt": "2026-11-28T04:00:00+11:00",
+                    "createdAt": "2026-11-28T04:00:00+11:00",
                     "transactionType": null,
                     "note": null,
                     "performingCustomer": {
                       "displayName": "Bobby"
-                    }
+                    },
+                    "deepLinkURL": "up://transaction/VHJhbnNhY3Rpb24tMTQzOTM="
                   },
                   "relationships": {
                     "account": {
                       "data": {
                         "type": "accounts",
-                        "id": "20388753-0ba8-46ab-92f8-d186a9b3e2a8"
+                        "id": "70b2bdc1-27e2-4568-95de-566bbc78085a"
                       },
                       "links": {
-                        "related": "https://api.up.com.au/api/v1/accounts/20388753-0ba8-46ab-92f8-d186a9b3e2a8"
+                        "related": "https://api.up.com.au/api/v1/accounts/70b2bdc1-27e2-4568-95de-566bbc78085a"
                       }
                     },
                     "transferAccount": {
@@ -2729,7 +4843,7 @@
                     "category": {
                       "data": null,
                       "links": {
-                        "self": "https://api.up.com.au/api/v1/transactions/20f1a541-356b-4363-aeba-18e21661b8e5/relationships/category"
+                        "self": "https://api.up.com.au/api/v1/transactions/5832dbcd-3d69-451a-99ca-2c2eec8a1538/relationships/category"
                       }
                     },
                     "parentCategory": {
@@ -2738,7 +4852,7 @@
                     "tags": {
                       "data": [],
                       "links": {
-                        "self": "https://api.up.com.au/api/v1/transactions/20f1a541-356b-4363-aeba-18e21661b8e5/relationships/tags"
+                        "self": "https://api.up.com.au/api/v1/transactions/5832dbcd-3d69-451a-99ca-2c2eec8a1538/relationships/tags"
                       }
                     },
                     "attachment": {
@@ -2746,7 +4860,7 @@
                     }
                   },
                   "links": {
-                    "self": "https://api.up.com.au/api/v1/transactions/20f1a541-356b-4363-aeba-18e21661b8e5"
+                    "self": "https://api.up.com.au/api/v1/transactions/5832dbcd-3d69-451a-99ca-2c2eec8a1538"
                   }
                 }
               }
@@ -2757,7 +4871,9 @@
     },
     "/accounts/{accountId}/transactions": {
       "get": {
-        "tags": ["Transactions"],
+        "tags": [
+          "Transactions"
+        ],
         "summary": "List transactions by account",
         "description": "Retrieve a list of all transactions for a specific account. The returned\nlist is [paginated](#pagination) and can be scrolled by following the\n`next` and `prev` links where present. To narrow the results to a\nspecific date range pass one or both of `filter[since]` and\n`filter[until]` in the query string. These filter parameters\n**should not** be used for pagination. Results are ordered newest first\nto oldest last.\n",
         "parameters": [
@@ -2768,7 +4884,7 @@
               "type": "string"
             },
             "required": true,
-            "example": "689a08de-fa65-4f2d-8b58-e49b17117dc7",
+            "example": "8eb36f65-ddd1-4ca4-9e05-384553991fba",
             "description": "The unique identifier for the account.\n"
           },
           {
@@ -2790,6 +4906,16 @@
             "required": false,
             "example": "HELD",
             "description": "The transaction status for which to return records. This\ncan be used to filter `HELD` transactions from those\nthat are `SETTLED`.\n"
+          },
+          {
+            "name": "filter[accountStatus]",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/AccountStatusEnum"
+            },
+            "required": false,
+            "example": "CURRENT",
+            "description": "The account transaction history to return. `ALL` includes\ntransactions from all saver lifecycles. `CURRENT` limits\nsaver transactions to the active lifecycle. This filter\nhas no effect on non-saver accounts.\n"
           },
           {
             "name": "filter[since]",
@@ -2848,15 +4974,16 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:k6Zc7WP5K3WuBcLc"
+                  "Authorization": "Bearer up:demo:9MMFo5IUVSFcl9E8"
                 },
                 "pathParameters": {
-                  "accountId": "bccfbe8a-8d06-415d-b6fb-9f4e4507a3c2"
+                  "accountId": "736241e3-6cd7-49ed-924c-a7f46ce65142"
                 },
                 "queryParameters": {
                   "page[size]": 1,
                   "filter[status]": "HELD",
-                  "filter[category]": "good-life"
+                  "filter[category]": "good-life",
+                  "filter[accountStatus]": "CURRENT"
                 },
                 "payload": null
               },
@@ -2864,7 +4991,7 @@
                 "data": [
                   {
                     "type": "transactions",
-                    "id": "08e78dd1-539c-40cc-a124-2af02e078d20",
+                    "id": "ac5012e5-7004-430a-bd17-99eb2d336352",
                     "attributes": {
                       "status": "HELD",
                       "rawText": "Spotify 0123456789",
@@ -2889,21 +5016,22 @@
                       "foreignAmount": null,
                       "cardPurchaseMethod": null,
                       "settledAt": null,
-                      "createdAt": "2024-08-03T08:09:59+10:00",
+                      "createdAt": "2026-11-28T06:31:08+11:00",
                       "transactionType": null,
                       "note": null,
                       "performingCustomer": {
                         "displayName": "Bobby"
-                      }
+                      },
+                      "deepLinkURL": "up://transaction/VHJhbnNhY3Rpb24tMTQ0Mjg="
                     },
                     "relationships": {
                       "account": {
                         "data": {
                           "type": "accounts",
-                          "id": "bccfbe8a-8d06-415d-b6fb-9f4e4507a3c2"
+                          "id": "736241e3-6cd7-49ed-924c-a7f46ce65142"
                         },
                         "links": {
-                          "related": "https://api.up.com.au/api/v1/accounts/bccfbe8a-8d06-415d-b6fb-9f4e4507a3c2"
+                          "related": "https://api.up.com.au/api/v1/accounts/736241e3-6cd7-49ed-924c-a7f46ce65142"
                         }
                       },
                       "transferAccount": {
@@ -2915,7 +5043,7 @@
                           "id": "tv-and-music"
                         },
                         "links": {
-                          "self": "https://api.up.com.au/api/v1/transactions/08e78dd1-539c-40cc-a124-2af02e078d20/relationships/category",
+                          "self": "https://api.up.com.au/api/v1/transactions/ac5012e5-7004-430a-bd17-99eb2d336352/relationships/category",
                           "related": "https://api.up.com.au/api/v1/categories/tv-and-music"
                         }
                       },
@@ -2931,7 +5059,7 @@
                       "tags": {
                         "data": [],
                         "links": {
-                          "self": "https://api.up.com.au/api/v1/transactions/08e78dd1-539c-40cc-a124-2af02e078d20/relationships/tags"
+                          "self": "https://api.up.com.au/api/v1/transactions/ac5012e5-7004-430a-bd17-99eb2d336352/relationships/tags"
                         }
                       },
                       "attachment": {
@@ -2939,7 +5067,7 @@
                       }
                     },
                     "links": {
-                      "self": "https://api.up.com.au/api/v1/transactions/08e78dd1-539c-40cc-a124-2af02e078d20"
+                      "self": "https://api.up.com.au/api/v1/transactions/ac5012e5-7004-430a-bd17-99eb2d336352"
                     }
                   }
                 ],
@@ -2955,7 +5083,9 @@
     },
     "/webhooks": {
       "get": {
-        "tags": ["Webhooks"],
+        "tags": [
+          "Webhooks"
+        ],
         "summary": "List webhooks",
         "description": "Retrieve a list of configured webhooks. The returned list is\n[paginated](#pagination) and can be scrolled by following the `next`\nand `prev` links where present. Results are ordered oldest first to\nnewest last.\n",
         "parameters": [
@@ -2984,7 +5114,7 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:sGbPklakZzGRpyN8"
+                  "Authorization": "Bearer up:demo:A37lXTzYQiP9BG5r"
                 },
                 "pathParameters": {},
                 "queryParameters": {
@@ -2996,27 +5126,27 @@
                 "data": [
                   {
                     "type": "webhooks",
-                    "id": "906ffa4f-9ce2-4e24-838b-c0f2ac1941d9",
+                    "id": "7e1cf466-f3d5-4a09-8449-3bfb47ca1e7c",
                     "attributes": {
                       "url": "http://example.com/webhook-1",
                       "description": "Webhook number 1",
-                      "createdAt": "2024-08-04T12:19:01+10:00"
+                      "createdAt": "2026-11-29T10:40:08+11:00"
                     },
                     "relationships": {
                       "logs": {
                         "links": {
-                          "related": "https://api.up.com.au/api/v1/webhooks/906ffa4f-9ce2-4e24-838b-c0f2ac1941d9/logs"
+                          "related": "https://api.up.com.au/api/v1/webhooks/7e1cf466-f3d5-4a09-8449-3bfb47ca1e7c/logs"
                         }
                       }
                     },
                     "links": {
-                      "self": "https://api.up.com.au/api/v1/webhooks/906ffa4f-9ce2-4e24-838b-c0f2ac1941d9"
+                      "self": "https://api.up.com.au/api/v1/webhooks/7e1cf466-f3d5-4a09-8449-3bfb47ca1e7c"
                     }
                   }
                 ],
                 "links": {
                   "prev": null,
-                  "next": "https://api.up.com.au/api/v1/webhooks?page%5Bafter%5D=WyIyMDI0LTA4LTA0VDAyOjE5OjAxLjE3MDA3ODAwMFoiLCI5MDZmZmE0Zi05Y2UyLTRlMjQtODM4Yi1jMGYyYWMxOTQxZDkiXQ%3D%3D&page%5Bsize%5D=1"
+                  "next": "https://api.up.com.au/api/v1/webhooks?page%5Bafter%5D=WyIyMDI2LTExLTI4VDIzOjQwOjA4LjU2MDk2OTAwMFoiLCI3ZTFjZjQ2Ni1mM2Q1LTRhMDktODQ0OS0zYmZiNDdjYTFlN2MiXQ%3D%3D&page%5Bsize%5D=1"
                 }
               }
             }
@@ -3024,7 +5154,9 @@
         }
       },
       "post": {
-        "tags": ["Webhooks"],
+        "tags": [
+          "Webhooks"
+        ],
         "summary": "Create webhook",
         "description": "Create a new webhook with a given URL. The URL will receive webhook\nevents as JSON-encoded `POST` requests. The URL must respond with a HTTP\n`200` status on success.\n\nThere is currently a limit of 10 webhooks at any given time. Once this\nlimit is reached, existing webhooks will need to be deleted before new\nwebhooks can be created.\n\nEvent delivery is retried with exponential backoff if the URL is\nunreachable or it does not respond with a `200` status. The response\nincludes a `secretKey` attribute, which is used to sign requests sent to\nthe webhook URL. It will not be returned from any other endpoints within\nthe Up API. If the `secretKey` is lost, simply create a new webhook with\nthe same URL, capture its `secretKey` and then delete the original\nwebhook. See [Handling webhook events](#callback_post_webhookURL) for\ndetails on how to process webhook events.\n\nIt is probably a good idea to test the webhook by\n[sending it a `PING` event](#post_webhooks_webhookId_ping) after creating\nit.\n",
         "requestBody": {
@@ -3050,7 +5182,7 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:Ai3k0uTDg9UbsMSn",
+                  "Authorization": "Bearer up:demo:7AsQddj1H0IGF0eq",
                   "Content-Type": "application/json"
                 },
                 "pathParameters": {},
@@ -3067,22 +5199,22 @@
               "response": {
                 "data": {
                   "type": "webhooks",
-                  "id": "e1dc11ce-c175-4c43-a969-6f8ffc8adc5b",
+                  "id": "bf950c78-e33c-4d8a-9954-b95c7780b4ef",
                   "attributes": {
                     "url": "http://example.com/webhook",
                     "description": "Example webhook",
-                    "secretKey": "EIY19vc8Z7n4Ub58Ex13RxKfsnLyZ6pwwT6wyuv4WboOgvA3xW33BZpkxLDb5hfQ",
-                    "createdAt": "2024-08-06T12:19:01+10:00"
+                    "secretKey": "Stnp9I84RYhLR2EjTAHCpn6o1VMAxXBi3PXGFM2RLdlYpZE1hebWIC70nPcRHCP1",
+                    "createdAt": "2026-12-01T10:40:08+11:00"
                   },
                   "relationships": {
                     "logs": {
                       "links": {
-                        "related": "https://api.up.com.au/api/v1/webhooks/e1dc11ce-c175-4c43-a969-6f8ffc8adc5b/logs"
+                        "related": "https://api.up.com.au/api/v1/webhooks/bf950c78-e33c-4d8a-9954-b95c7780b4ef/logs"
                       }
                     }
                   },
                   "links": {
-                    "self": "https://api.up.com.au/api/v1/webhooks/e1dc11ce-c175-4c43-a969-6f8ffc8adc5b"
+                    "self": "https://api.up.com.au/api/v1/webhooks/bf950c78-e33c-4d8a-9954-b95c7780b4ef"
                   }
                 }
               }
@@ -3126,28 +5258,28 @@
                   "payload": {
                     "data": {
                       "type": "webhook-events",
-                      "id": "32e730bd-752d-4ae8-a8e2-bab115c72b6d",
+                      "id": "4eebb5f2-e819-4df9-aaeb-fe0260e44240",
                       "attributes": {
                         "eventType": "TRANSACTION_CREATED",
-                        "createdAt": "2024-08-06T12:19:02+10:00"
+                        "createdAt": "2026-12-01T10:40:09+11:00"
                       },
                       "relationships": {
                         "webhook": {
                           "data": {
                             "type": "webhooks",
-                            "id": "135017b5-2585-4564-ac7d-040043d51667"
+                            "id": "70b42fa2-28f6-486e-83cd-c5b1638bfc08"
                           },
                           "links": {
-                            "related": "https://api.up.com.au/api/v1/webhooks/135017b5-2585-4564-ac7d-040043d51667"
+                            "related": "https://api.up.com.au/api/v1/webhooks/70b42fa2-28f6-486e-83cd-c5b1638bfc08"
                           }
                         },
                         "transaction": {
                           "data": {
                             "type": "transactions",
-                            "id": "516f5342-2d25-47b1-a46c-40466ddae069"
+                            "id": "f6f92655-862a-43f8-9602-5548648c3d2f"
                           },
                           "links": {
-                            "related": "https://api.up.com.au/api/v1/transactions/516f5342-2d25-47b1-a46c-40466ddae069"
+                            "related": "https://api.up.com.au/api/v1/transactions/f6f92655-862a-43f8-9602-5548648c3d2f"
                           }
                         }
                       }
@@ -3162,7 +5294,9 @@
     },
     "/webhooks/{id}": {
       "get": {
-        "tags": ["Webhooks"],
+        "tags": [
+          "Webhooks"
+        ],
         "summary": "Retrieve webhook",
         "description": "Retrieve a specific webhook by providing its unique identifier.\n",
         "parameters": [
@@ -3173,7 +5307,7 @@
               "type": "string"
             },
             "required": true,
-            "example": "48984142-bb60-4fd9-8db2-ed72cfc2a0ba",
+            "example": "b78789f8-9ea6-4b86-8f77-a31caf44cf9b",
             "description": "The unique identifier for the webhook.\n"
           }
         ],
@@ -3191,10 +5325,10 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:Jdn3RtGUFDxYfTkp"
+                  "Authorization": "Bearer up:demo:BtH1d3LNfksJ9dMw"
                 },
                 "pathParameters": {
-                  "id": "362f41e4-c750-40ed-8bec-73ecca1e65e1"
+                  "id": "c0fc911e-347c-4a2f-8174-29694dbe2918"
                 },
                 "queryParameters": {},
                 "payload": null
@@ -3202,21 +5336,21 @@
               "response": {
                 "data": {
                   "type": "webhooks",
-                  "id": "362f41e4-c750-40ed-8bec-73ecca1e65e1",
+                  "id": "c0fc911e-347c-4a2f-8174-29694dbe2918",
                   "attributes": {
                     "url": "http://example.com/webhook-2",
                     "description": "Webhook number 2",
-                    "createdAt": "2024-08-05T12:19:03+10:00"
+                    "createdAt": "2026-11-30T10:40:09+11:00"
                   },
                   "relationships": {
                     "logs": {
                       "links": {
-                        "related": "https://api.up.com.au/api/v1/webhooks/362f41e4-c750-40ed-8bec-73ecca1e65e1/logs"
+                        "related": "https://api.up.com.au/api/v1/webhooks/c0fc911e-347c-4a2f-8174-29694dbe2918/logs"
                       }
                     }
                   },
                   "links": {
-                    "self": "https://api.up.com.au/api/v1/webhooks/362f41e4-c750-40ed-8bec-73ecca1e65e1"
+                    "self": "https://api.up.com.au/api/v1/webhooks/c0fc911e-347c-4a2f-8174-29694dbe2918"
                   }
                 }
               }
@@ -3225,7 +5359,9 @@
         }
       },
       "delete": {
-        "tags": ["Webhooks"],
+        "tags": [
+          "Webhooks"
+        ],
         "summary": "Delete webhook",
         "description": "Delete a specific webhook by providing its unique identifier. Once\ndeleted, webhook events will no longer be sent to the configured URL.\n",
         "parameters": [
@@ -3236,7 +5372,7 @@
               "type": "string"
             },
             "required": true,
-            "example": "be530308-60e2-489b-9c73-ab0db6fd132d",
+            "example": "5a153521-4cab-4bc3-acbb-3ba931a626e2",
             "description": "The unique identifier for the webhook.\n"
           }
         ],
@@ -3247,10 +5383,10 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:AICm0MfozWEhnfci"
+                  "Authorization": "Bearer up:demo:tbPsPtsW71WfFuqA"
                 },
                 "pathParameters": {
-                  "id": "daf513b4-7c2c-441b-a77c-3b2b63f260f9"
+                  "id": "c40fd144-424f-47c9-b53f-af780a3db4f9"
                 },
                 "queryParameters": {},
                 "payload": null
@@ -3263,7 +5399,9 @@
     },
     "/webhooks/{webhookId}/ping": {
       "post": {
-        "tags": ["Webhooks"],
+        "tags": [
+          "Webhooks"
+        ],
         "summary": "Ping webhook",
         "description": "Send a `PING` event to a webhook by providing its unique identifier.\nThis is useful for testing and debugging purposes. The event is delivered\nasynchronously and its data is returned in the response to this request.\n",
         "parameters": [
@@ -3274,7 +5412,7 @@
               "type": "string"
             },
             "required": true,
-            "example": "ca59a175-79fa-4467-867f-b0cf582ee6bd",
+            "example": "ff3bfa1a-7bb7-4f85-8e50-8ddc34fe913e",
             "description": "The unique identifier for the webhook.\n"
           }
         ],
@@ -3292,11 +5430,11 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:3aQCtgODipPleMHV",
+                  "Authorization": "Bearer up:demo:qa9HzWf3ThBY7TqP",
                   "Content-Type": "application/json"
                 },
                 "pathParameters": {
-                  "webhookId": "2649c1f0-b03b-4c21-bb85-331d53644305"
+                  "webhookId": "1e450dd6-814d-4dc6-908a-ada86b42a737"
                 },
                 "queryParameters": {},
                 "payload": ""
@@ -3304,19 +5442,19 @@
               "response": {
                 "data": {
                   "type": "webhook-events",
-                  "id": "973606bb-ad40-426d-9bd8-d76ab70cd038",
+                  "id": "8b49f110-6f97-41a6-8f3b-34d64737b344",
                   "attributes": {
                     "eventType": "PING",
-                    "createdAt": "2024-08-06T12:19:06+10:00"
+                    "createdAt": "2026-12-01T10:40:10+11:00"
                   },
                   "relationships": {
                     "webhook": {
                       "data": {
                         "type": "webhooks",
-                        "id": "2649c1f0-b03b-4c21-bb85-331d53644305"
+                        "id": "1e450dd6-814d-4dc6-908a-ada86b42a737"
                       },
                       "links": {
-                        "related": "https://api.up.com.au/api/v1/webhooks/2649c1f0-b03b-4c21-bb85-331d53644305"
+                        "related": "https://api.up.com.au/api/v1/webhooks/1e450dd6-814d-4dc6-908a-ada86b42a737"
                       }
                     }
                   }
@@ -3329,7 +5467,9 @@
     },
     "/webhooks/{webhookId}/logs": {
       "get": {
-        "tags": ["Webhooks"],
+        "tags": [
+          "Webhooks"
+        ],
         "summary": "List webhook logs",
         "description": "Retrieve a list of delivery logs for a webhook by providing its unique\nidentifier. This is useful for analysis and debugging purposes. The\nreturned list is [paginated](#pagination) and can be scrolled by\nfollowing the `next` and `prev` links where present. Results are ordered\nnewest first to oldest last. Logs may be automatically purged after a\nperiod of time.\n",
         "parameters": [
@@ -3340,7 +5480,7 @@
               "type": "string"
             },
             "required": true,
-            "example": "e579c0fe-62e7-47de-b436-4b1dfe110b35",
+            "example": "62215a6f-2e9c-4fc2-9330-1a44303b4993",
             "description": "The unique identifier for the webhook.\n"
           },
           {
@@ -3368,10 +5508,10 @@
               "type": "exampleRequestResponse",
               "request": {
                 "headers": {
-                  "Authorization": "Bearer up:demo:jzQH9GsHMtCmwyr8"
+                  "Authorization": "Bearer up:demo:lHmoBLmeeqDXEhvG"
                 },
                 "pathParameters": {
-                  "webhookId": "cce901e8-e10b-4d4d-a615-f1902e4736d4"
+                  "webhookId": "55ecdd72-7340-4d7b-b2d3-001d3f7a48a7"
                 },
                 "queryParameters": {
                   "page[size]": 1
@@ -3382,23 +5522,23 @@
                 "data": [
                   {
                     "type": "webhook-delivery-logs",
-                    "id": "03743de3-1dc8-4893-b1b0-86ab5d613c5b",
+                    "id": "aa4fb6f0-f925-42f7-a332-ea3c971452fc",
                     "attributes": {
                       "request": {
-                        "body": "{\"data\":{\"type\":\"webhook-events\",\"id\":\"011308c1-861c-4d04-ba85-f867eadf202d\",\"attributes\":{\"eventType\":\"TRANSACTION_CREATED\",\"createdAt\":\"2024-08-05T12:20:07+10:00\"},\"relationships\":{\"webhook\":{\"data\":{\"type\":\"webhooks\",\"id\":\"cce901e8-e10b-4d4d-a615-f1902e4736d4\"},\"links\":{\"related\":\"https://api.up.com.au/api/v1/webhooks/cce901e8-e10b-4d4d-a615-f1902e4736d4\"}},\"transaction\":{\"data\":{\"type\":\"transactions\",\"id\":\"169c1684-45c7-41c1-95fa-97082b319e6c\"},\"links\":{\"related\":\"https://api.up.com.au/api/v1/transactions/169c1684-45c7-41c1-95fa-97082b319e6c\"}}}}}"
+                        "body": "{\"data\":{\"type\":\"webhook-events\",\"id\":\"bc8faa16-8eb8-4724-ab43-d2b9bc2ff528\",\"attributes\":{\"eventType\":\"TRANSACTION_CREATED\",\"createdAt\":\"2026-11-30T10:41:11+11:00\"},\"relationships\":{\"webhook\":{\"data\":{\"type\":\"webhooks\",\"id\":\"55ecdd72-7340-4d7b-b2d3-001d3f7a48a7\"},\"links\":{\"related\":\"https://api.up.com.au/api/v1/webhooks/55ecdd72-7340-4d7b-b2d3-001d3f7a48a7\"}},\"transaction\":{\"data\":{\"type\":\"transactions\",\"id\":\"09d314f1-b064-4875-8eda-b3d9193c2936\"},\"links\":{\"related\":\"https://api.up.com.au/api/v1/transactions/09d314f1-b064-4875-8eda-b3d9193c2936\"}}}}}"
                       },
                       "response": {
                         "statusCode": 200,
                         "body": "{\"ok\":true}"
                       },
                       "deliveryStatus": "DELIVERED",
-                      "createdAt": "2024-08-05T12:20:07+10:00"
+                      "createdAt": "2026-11-30T10:41:11+11:00"
                     },
                     "relationships": {
                       "webhookEvent": {
                         "data": {
                           "type": "webhook-events",
-                          "id": "011308c1-861c-4d04-ba85-f867eadf202d"
+                          "id": "bc8faa16-8eb8-4724-ab43-d2b9bc2ff528"
                         }
                       }
                     }
@@ -3406,7 +5546,7 @@
                 ],
                 "links": {
                   "prev": null,
-                  "next": "https://api.up.com.au/api/v1/webhooks/cce901e8-e10b-4d4d-a615-f1902e4736d4/logs?page%5Bafter%5D=WyIyMDI0LTA4LTA1VDAyOjIwOjA3Ljk2MjMzODAwMFoiLCIwMzc0M2RlMy0xZGM4LTQ4OTMtYjFiMC04NmFiNWQ2MTNjNWIiXQ%3D%3D&page%5Bsize%5D=1"
+                  "next": "https://api.up.com.au/api/v1/webhooks/55ecdd72-7340-4d7b-b2d3-001d3f7a48a7/logs?page%5Bafter%5D=WyIyMDI2LTExLTI5VDIzOjQxOjExLjA3NzcxMTAwMFoiLCJhYTRmYjZmMC1mOTI1LTQyZjctYTMzMi1lYTNjOTcxNDUyZmMiXQ%3D%3D&page%5Bsize%5D=1"
                 }
               }
             }
